@@ -1,0 +1,15 @@
+/* Order matters: reset (@layer reset) then components (@layer astryx-base).
+   The theme stylesheet is imported by src/astryx-themes.ts (@layer astryx-theme). */
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+
+html,
+body {
+  min-height: 100dvh;
+  background-color: var(--color-background-body);
+}
+
+/* Removes the 300ms tap delay on mobile browsers. */
+html {
+  touch-action: manipulation;
+}

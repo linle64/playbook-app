@@ -1,0 +1,29 @@
+{
+  "name": "playbook",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#0D9488",
+      "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "Plus Jakarta Sans",
+      "source": "dial"
+    },
+    {
+      "thing": "corners",
+      "value": "large",
+      "source": "dial"
+    },
+    {
+      "thing": "spacing",
+      "value": "roomy",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "68b1414f79307a8b118ac0ff4d6a51d267f076f87bf3a27f782972f2fb1e7ceb"
+}

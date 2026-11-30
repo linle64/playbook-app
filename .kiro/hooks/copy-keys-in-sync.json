@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Keep en / zh / ja copy in sync",
+      "trigger": "PostFileSave",
+      "description": "When a dictionary in src/lib/i18n is saved, type-check the project: zh.ts and ja.ts are typed against en.ts, so a missing or extra key fails immediately.",
+      "matcher": "src/lib/i18n/(en|zh|ja)\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx tsc --noEmit",
+        "timeout": 120
+      }
+    }
+  ]
+}

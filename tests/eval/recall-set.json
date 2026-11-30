@@ -1,0 +1,25 @@
+{
+  "description": "Acceptance criterion 2: 20 stored entries, each with one query that describes the same problem in different words, the way a user types it while stuck. Target: at least 18/20 queries rank their entry in the top 3.",
+  "items": [
+    { "problem": "Wi-Fi keeps dropping on my laptop", "solution": "Switched from the 2.4GHz to the 5GHz network and turned off power saving for the wireless adapter", "query": "internet connection on my computer cuts out every few minutes" },
+    { "problem": "Toddler refuses to nap after lunch", "solution": "Darker room, white noise, and starting the wind-down routine 15 minutes earlier", "query": "my 2 year old won't sleep in the afternoon" },
+    { "problem": "Kitchen sink drains slowly", "solution": "Boiling water, then baking soda and vinegar, then a plastic drain snake", "query": "water stays in the sink and takes forever to go down" },
+    { "problem": "Forgot the router admin password", "solution": "Held the reset button for 10 seconds; the default password is on the sticker underneath", "query": "can't log into my modem settings page" },
+    { "problem": "Car battery dead on cold mornings", "solution": "Cleaned corrosion off the terminals and bought a trickle charger for winter", "query": "engine won't turn over when it's freezing outside" },
+    { "problem": "Docker container exits with code 137", "solution": "It was the OOM killer; raised the memory limit in Docker Desktop to 8GB", "query": "my container keeps getting killed with exit 137" },
+    { "problem": "Landlord ignoring repair requests", "solution": "Sent a dated written request by email citing the lease clause, then followed up after 7 days", "query": "property manager won't fix the broken heater" },
+    { "problem": "Can't focus when working from home", "solution": "Body doubling on a video call with a friend and a 25 minute timer", "query": "I keep getting distracted at my desk at home and get nothing done" },
+    { "problem": "Phone won't charge", "solution": "Cleaned lint out of the charging port with a wooden toothpick", "query": "plugged my phone in overnight and it's still at 5 percent" },
+    { "problem": "Negotiating a lower internet bill", "solution": "Called retention, mentioned a competitor's price, asked for the new customer promo", "query": "how do I get my cable company to reduce my monthly price" },
+    { "problem": "Shower drain smells bad", "solution": "Pulled out the hair clog and poured an enzyme cleaner down overnight", "query": "bathroom has a sewer odor coming from the tub" },
+    { "problem": "Kid melts down when leaving the playground", "solution": "Gave a 5 minute and 1 minute warning and let her choose the last activity", "query": "my daughter screams every time we have to go home from the park" },
+    { "problem": "Printer says offline on Mac", "solution": "Removed the printer in System Settings and added it again by IP address", "query": "laptop can't find the printer even though it's on" },
+    { "problem": "Forgetting to take medication", "solution": "Put the pill box next to the coffee maker and set a recurring phone alarm at 8am", "query": "I keep missing my daily pills" },
+    { "problem": "npm install fails with EACCES permission error", "solution": "Stopped using sudo and switched to nvm so global packages live in my home folder", "query": "permission denied when installing node packages globally" },
+    { "problem": "Dishwasher leaves white film on glasses", "solution": "Added rinse aid and ran an empty cycle with citric acid", "query": "cups come out cloudy after washing" },
+    { "problem": "Getting a refund for a cancelled flight", "solution": "Declined the voucher in writing and filed the refund form on the airline website, cited the DOT rule", "query": "airline cancelled my trip and only offered credit" },
+    { "problem": "Overdue library books keep piling up fines", "solution": "Turned on auto-renew in the library app and put returns in a bag by the front door", "query": "I always return books late and owe money" },
+    { "problem": "Garbage disposal hums but doesn't spin", "solution": "Turned off power, used the hex key in the bottom to free the jam, pressed the reset button", "query": "sink grinder makes a buzzing noise but nothing happens" },
+    { "problem": "Zoom audio echoes for others", "solution": "Switched to headphones and turned on echo cancellation in audio settings", "query": "people on my video calls hear themselves twice" }
+  ]
+}

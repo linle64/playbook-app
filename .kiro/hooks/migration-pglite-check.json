@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Test migrations in PGlite on save",
+      "trigger": "PostFileSave",
+      "description": "When a file in supabase/migrations is saved, apply every migration to an in-process Postgres (PGlite) and run the search checks, so SQL errors are caught before the SQL is pasted into the Supabase SQL Editor.",
+      "matcher": "supabase/migrations/.*\\.sql$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run tests/sql --reporter=dot",
+        "timeout": 120
+      }
+    }
+  ]
+}

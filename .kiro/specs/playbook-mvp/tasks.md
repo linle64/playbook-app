@@ -1,0 +1,24 @@
+# Tasks: Playbook MVP
+
+- [x] 1. M1 skeleton
+  - [x] 1.1 `entries` table + RLS policies (`20261128000001_entries.sql`)
+  - [x] 1.2 Anonymous session, magic link / code sign-in, account upgrade keeps entries
+  - [x] 1.3 Capture, list, tag filter, inline edit, undo, drafts, JSON export
+  - [x] 1.4 RLS isolation test against the real project (`tests/rls.test.ts`)
+  - [x] 1.5 End-to-end tests against an in-memory Supabase mock (375 px + desktop)
+- [x] 2. M2 AI and search
+  - [x] 2.1 Recall eval set (20 paraphrases) and model comparison (gte-small vs Gemini)
+  - [x] 2.2 pgvector column, HNSW index, generated tsvector, `match_entries` (`20261129000001_search.sql`)
+  - [x] 2.3 Single box: save first, AI split after, lossless fallback
+  - [x] 2.4 Live matching with debounce, abort, stale-card removal
+  - [x] 2.5 Split model swap after measuring latency (3.5-flash-lite 7–11 s → flash-lite-latest ≈ 1 s) and one retry on 429/503
+  - [x] 2.6 Vercel functions moved to Tokyo next to Supabase (card latency 2.6 s → 1.4 s)
+- [x] 3. M3 retention
+  - [x] 3.1 Per-user rate limits in Postgres; degrade instead of fail
+  - [x] 3.2 "Used it again" (`mark_used` RPC, `entry_uses`), first-use celebration
+  - [x] 3.3 Brain dump (preview → tick → save)
+  - [x] 3.4 Web push reminder (VAPID, service worker, pg_cron hourly job)
+  - [x] 3.5 Email reminder (Resend) with signed unsubscribe (POST only + RFC 8058 one-click)
+  - [x] 3.6 PWA: manifest, icons, offline shell, offline list cache
+  - [x] 3.7 6-digit code sign-in (links were blocked by link-domain checks after Resend click tracking)
+  - [x] 3.8 Turnstile CAPTCHA on anonymous sign-in and code sending

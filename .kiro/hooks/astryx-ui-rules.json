@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Astryx and ADHD UI rules on component save",
+      "trigger": "PostFileSave",
+      "description": "When a UI component is saved, remind the agent of the project's UI rules before it continues.",
+      "matcher": "src/(components|app)/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file changed. Before finishing: (1) no raw <div>/<span>, raw hex or px — use Astryx components, props and tokens; (2) no modals or confirm dialogs — save and offer Undo; (3) every user-facing string comes from useCopy() and exists in en.ts, zh.ts and ja.ts; (4) check the screen at 375 px for truncated labels and horizontal scroll."
+      }
+    }
+  ]
+}
