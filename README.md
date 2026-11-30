@@ -132,6 +132,10 @@ The [`/.kiro`](.kiro) directory holds what guided the build:
 
 The planning notes behind these specs (v1 idea → v2 reviewed MVP plan → v3 next goals) are kept private; the specs carry their requirements and decisions.
 
+## Publishing
+
+The public repository is a clean snapshot of a private development repo. `scripts/publish-public.sh` copies the committed tree across as one commit, after the same secret scan the commit hook runs.
+
 ## Project layout
 
 ```
