@@ -1,7 +1,7 @@
 {
   "name": "playbook",
   "like": "neutral",
-  "mode": "dark-only",
+  "mode": "both",
   "settings": [
     {
       "thing": "font",
@@ -43,6 +43,12 @@
       "value": "bold",
       "source": "dial",
       "axis": "weight"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#ffffff",
+      "source": "token",
+      "mode": "light"
     }
   ],
   "lifted": [],

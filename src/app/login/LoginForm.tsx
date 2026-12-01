@@ -12,7 +12,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Link } from "@astryxdesign/core/Link";
-import { BookOpenIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon } from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
 import { isEmail } from "@/lib/auth/email";
 import { useSession } from "@/lib/auth/use-session";

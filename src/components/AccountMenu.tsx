@@ -3,22 +3,26 @@
 import { DropdownMenu, type DropdownMenuOption } from "@astryxdesign/core/DropdownMenu";
 import { Icon } from "@astryxdesign/core/Icon";
 import {
-  ArrowDownTrayIcon,
-  ArrowLeftStartOnRectangleIcon,
-  ArrowRightEndOnRectangleIcon,
+  DownloadIcon,
+  LogOutIcon,
+  LogInIcon,
   BellIcon,
-  DevicePhoneMobileIcon,
-  EnvelopeIcon,
-  QueueListIcon,
+  SmartphoneIcon,
+  MailIcon,
+  ListPlusIcon,
   SparklesIcon,
-  CommandLineIcon,
-  ArrowUpTrayIcon,
-  LanguageIcon,
+  SquareTerminalIcon,
+  UploadIcon,
+  LanguagesIcon,
   CheckIcon,
-  UserCircleIcon,
-} from "@heroicons/react/24/outline";
+  CircleUserIcon,
+  SunIcon,
+  MoonIcon,
+} from "lucide-react";
 import { useCopy, useLocale } from "@/lib/i18n/client";
 import { LOCALES } from "@/lib/i18n/locales";
+import { COLOR_MODES } from "@/lib/appearance";
+import { useColorMode } from "@/app/providers";
 
 type Props = {
   isAnonymous: boolean;
@@ -38,9 +42,10 @@ type Props = {
 export function AccountMenu({ isAnonymous, email, onAddEmail, onExport, onSignOut, onAddSeveral, onReminder, onPro, onAgent, onImport, onInstall }: Props) {
   const copy = useCopy();
   const { locale, setLocale } = useLocale();
+  const { mode, setMode } = useColorMode();
   const languages: DropdownMenuOption = {
     label: copy.language.label,
-    icon: LanguageIcon,
+    icon: LanguagesIcon,
     description: copy.language.names[locale],
     items: LOCALES.map((l) => ({
       label: copy.language.names[l],
@@ -48,12 +53,23 @@ export function AccountMenu({ isAnonymous, email, onAddEmail, onExport, onSignOu
       endContent: l === locale ? <Icon icon={CheckIcon} size="sm" color="accent" /> : undefined,
     })),
   };
+  const appearance: DropdownMenuOption = {
+    label: copy.appearance.label,
+    icon: mode === "dark" ? MoonIcon : SunIcon,
+    description: copy.appearance.names[mode],
+    items: COLOR_MODES.map((m) => ({
+      label: copy.appearance.names[m],
+      icon: m === "dark" ? MoonIcon : SunIcon,
+      onClick: () => setMode(m),
+      endContent: m === mode ? <Icon icon={CheckIcon} size="sm" color="accent" /> : undefined,
+    })),
+  };
   const tools: DropdownMenuOption[] = [
-    { label: copy.account.addSeveral, icon: QueueListIcon, onClick: onAddSeveral },
-    { label: copy.account.importMem, icon: ArrowUpTrayIcon, onClick: onImport },
+    { label: copy.account.addSeveral, icon: ListPlusIcon, onClick: onAddSeveral },
+    { label: copy.account.importMem, icon: UploadIcon, onClick: onImport },
     { label: copy.account.reminder, icon: BellIcon, onClick: onReminder },
-    ...(onInstall ? [{ label: copy.account.install, icon: DevicePhoneMobileIcon, onClick: onInstall }] : []),
-    { label: copy.account.agent, icon: CommandLineIcon, onClick: onAgent },
+    ...(onInstall ? [{ label: copy.account.install, icon: SmartphoneIcon, onClick: onInstall }] : []),
+    { label: copy.account.agent, icon: SquareTerminalIcon, onClick: onAgent },
     { label: copy.account.pro, icon: SparklesIcon, onClick: onPro },
     { type: "divider" },
   ];
@@ -63,30 +79,30 @@ export function AccountMenu({ isAnonymous, email, onAddEmail, onExport, onSignOu
           type: "section",
           title: copy.account.anonymousNote,
           items: [
-            { label: copy.account.saveAccount, icon: EnvelopeIcon, onClick: onAddEmail },
-            { label: copy.account.signIn, icon: ArrowRightEndOnRectangleIcon, href: "/login" },
+            { label: copy.account.saveAccount, icon: MailIcon, onClick: onAddEmail },
+            { label: copy.account.signIn, icon: LogInIcon, href: "/login" },
           ],
         },
         { type: "divider" },
-        { label: copy.account.export, icon: ArrowDownTrayIcon, onClick: onExport },
+        { label: copy.account.export, icon: DownloadIcon, onClick: onExport },
       ]
     : [
         {
           type: "section",
           title: email ? copy.account.signedInAs(email) : undefined,
-          items: [{ label: copy.account.export, icon: ArrowDownTrayIcon, onClick: onExport }],
+          items: [{ label: copy.account.export, icon: DownloadIcon, onClick: onExport }],
         },
         { type: "divider" },
-        { label: copy.account.signOut, icon: ArrowLeftStartOnRectangleIcon, onClick: onSignOut },
+        { label: copy.account.signOut, icon: LogOutIcon, onClick: onSignOut },
       ];
-  const items = [...tools, ...account, { type: "divider" } as const, languages];
+  const items = [...tools, ...account, { type: "divider" } as const, appearance, languages];
 
   return (
     <DropdownMenu
       button={{
         label: copy.account.menu,
         variant: "ghost",
-        icon: <Icon icon={UserCircleIcon} size="md" />,
+        icon: <Icon icon={CircleUserIcon} size="md" />,
         isIconOnly: true,
       }}
       hasChevron={false}

@@ -12,7 +12,7 @@ import { useCopy } from "@/lib/i18n/client";
 import { collectTags, filterByTags, type Entry, type EntryInput } from "@/lib/entries/schema";
 import { EntryRow } from "./EntryRow";
 import { Icon } from "@astryxdesign/core/Icon";
-import { HashtagIcon } from "@heroicons/react/24/outline";
+import { HashIcon } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import { MotionVStack, softSpring, quick } from "./motion/primitives";
 
@@ -56,7 +56,7 @@ export function EntryList({ entries, onUpdate, onDelete, onUse, highlightId = nu
               key={tag}
               label={tag}
               size="sm"
-              icon={<Icon icon={HashtagIcon} size="sm" />}
+              icon={<Icon icon={HashIcon} size="sm" />}
               isPressed={activeTags.includes(tag)}
               onPressedChange={(isPressed) => toggleTag(tag, isPressed)}
             >
@@ -82,9 +82,10 @@ export function EntryList({ entries, onUpdate, onDelete, onUse, highlightId = nu
                 key={entry.id}
                 layout="position"
                 className={entry.id === highlightId ? "pb-arrived" : undefined}
-                initial={entry.id === highlightId ? { opacity: 0, y: -24, scale: 0.96 } : { opacity: 0 }}
+                // Shorthands here (not transform strings): layout="position" drives transform itself.
+                initial={entry.id === highlightId ? { opacity: 0, y: -16, scale: 0.97 } : false}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, x: -24, transition: quick }}
+                exit={{ opacity: 0, x: -16, transition: quick }}
                 transition={softSpring}
               >
                 {i > 0 && <Divider />}

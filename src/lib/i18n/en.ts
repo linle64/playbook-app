@@ -324,6 +324,11 @@ export const en = {
     names: { en: "English", zh: "中文", ja: "日本語" },
   },
 
+  appearance: {
+    label: "Look",
+    names: { light: "Day", dark: "Night" },
+  },
+
   errors: {
     retry: "Retry",
     needWhatHappened: "Write what happened.",

@@ -179,6 +179,24 @@ test("'Used it again' from the match card counts the use and celebrates the firs
   await list(page).getByRole("button", { name: "Used it again" }).click();
   await expect(page.getByText("Nice. That fix has saved you 2 times.").first()).toBeVisible();
   await expect(list(page).getByText("Used 2×")).toBeVisible();
+  // The short count in the row rolls to the new number; the old one leaves.
+  await expect(list(page).getByText("2×", { exact: true })).toBeVisible();
+  await expect(list(page).getByText("1×", { exact: true })).toHaveCount(0);
+});
+
+test("day is the default look; switching to night sticks across reloads", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ffffff");
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByText("Look", { exact: true }).click();
+  await page.getByText("Night", { exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  // The server paints the saved mode on the first frame, before any script runs.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#181a2a");
+  await expectNoHorizontalScroll(page);
 });
 
 test("brain dump: offered on an empty playbook, split, untick one, save the rest", async ({ page }) => {

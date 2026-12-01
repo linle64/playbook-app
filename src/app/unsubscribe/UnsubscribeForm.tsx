@@ -10,7 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Link } from "@astryxdesign/core/Link";
-import { BookOpenIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon } from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
 
 /** Asks before turning anything off, so link scanners never unsubscribe anyone. */

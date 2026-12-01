@@ -13,14 +13,14 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { IconLine } from "@/components/IconLine";
 import {
-  ArrowDownTrayIcon,
+  DownloadIcon,
   BellIcon,
   BookOpenIcon,
   CheckIcon,
-  DevicePhoneMobileIcon,
-  LightBulbIcon,
-  PencilSquareIcon,
-} from "@heroicons/react/24/outline";
+  SmartphoneIcon,
+  LightbulbIcon,
+  SquarePenIcon,
+} from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
 
 
@@ -81,7 +81,7 @@ export function WelcomeContent() {
               <Card variant="teal" padding={4}>
                 <VStack gap={2}>
                   <HStack gap={2} vAlign="center">
-                    <Icon icon={LightBulbIcon} size="md" color="accent" />
+                    <Icon icon={LightbulbIcon} size="md" color="accent" />
                     <Heading level={3}>{copy.match.strongHeading}</Heading>
                   </HStack>
                   <Text weight="semibold">{w.demoProblem}</Text>
@@ -121,10 +121,10 @@ export function WelcomeContent() {
               </Text>
               <VStack gap={2} as="ul">
                 {[
-                  { icon: PencilSquareIcon, text: w.features[0] },
+                  { icon: SquarePenIcon, text: w.features[0] },
                   { icon: BellIcon, text: w.features[1] },
-                  { icon: DevicePhoneMobileIcon, text: w.features[2] },
-                  { icon: ArrowDownTrayIcon, text: w.features[3] },
+                  { icon: SmartphoneIcon, text: w.features[2] },
+                  { icon: DownloadIcon, text: w.features[3] },
                 ].map((f) => (
                   <IconLine key={f.text} icon={f.icon}>
                     {f.text}

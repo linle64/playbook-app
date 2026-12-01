@@ -14,7 +14,7 @@ import { MAX_PROBLEM_LENGTH, MAX_SOLUTION_LENGTH } from "@/lib/entries/schema";
 import { EMPTY_FLOW, clearFlowDraft, loadFlowDraft, saveFlowDraft, type FlowDraft } from "@/lib/entries/draft";
 import { useMatches } from "@/lib/entries/use-matches";
 import { MatchPanel } from "./MatchPanel";
-import { MotionVStack, spring, quick } from "./motion/primitives";
+import { MotionVStack, settle, quick, useCalm } from "./motion/primitives";
 
 const STEPS = 3;
 
@@ -33,6 +33,7 @@ type Props = {
  */
 export function AddFlow({ onSave, onUse, onCancel, isDisabled }: Props) {
   const copy = useCopy();
+  const calm = useCalm();
   const [draft, setDraft] = useState<FlowDraft>(EMPTY_FLOW);
   const [direction, setDirection] = useState(1);
   const [isSaving, setIsSaving] = useState(false);
@@ -91,10 +92,10 @@ export function AddFlow({ onSave, onUse, onCancel, isDisabled }: Props) {
         <MotionVStack
           key={draft.step}
           custom={direction}
-          initial={{ opacity: 0, x: 48 * direction, scale: 0.98 }}
-          animate={{ opacity: 1, x: 0, scale: 1 }}
-          exit={{ opacity: 0, x: -48 * direction, scale: 0.98, transition: quick }}
-          transition={spring}
+          initial={calm({ opacity: 0, transform: `translateX(${1.5 * direction}rem)` })}
+          animate={calm({ opacity: 1, transform: "translateX(0rem)" })}
+          exit={calm({ opacity: 0, transform: `translateX(${-0.75 * direction}rem)`, transition: quick })}
+          transition={settle}
         >
           <Card padding={5} elevation="med">
             {draft.step === 0 && (
@@ -179,12 +180,7 @@ function Progress({ step, label }: { step: number; label: string }) {
   return (
     <HStack gap={3} vAlign="center" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step + 1} aria-label={label}>
       {Array.from({ length: STEPS }, (_, i) => (
-        <MotionVStack
-          key={i}
-          className={i <= step ? "pb-dot pb-dot--on" : "pb-dot"}
-          animate={{ width: i === step ? "1.75rem" : "0.5rem" }}
-          transition={spring}
-        />
+        <VStack key={i} className={["pb-dot", i <= step && "pb-dot--on", i === step && "pb-dot--current"].filter(Boolean).join(" ")} />
       ))}
       <Text type="supporting" color="secondary">
         {label}

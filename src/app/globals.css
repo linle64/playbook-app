@@ -19,23 +19,40 @@ html {
    All colors come from theme tokens (--color-accent etc.), never raw values,
    so a theme change carries through. Static: nothing here moves on its own.
    ------------------------------------------------------------------------- */
+/* Glow strength per mode: night lets light bloom; day stays white with a faint tint. */
+html {
+  --pb-wash-1: 34%;
+  --pb-wash-2: 16%;
+  --pb-wash-3: 12%;
+  --pb-halo: 70%;
+  --pb-halo-hover: 90%;
+}
+html[data-theme="light"] {
+  --pb-wash-1: 9%;
+  --pb-wash-2: 5%;
+  --pb-wash-3: 4%;
+  --pb-halo: 32%;
+  --pb-halo-hover: 45%;
+}
 body {
   background:
-    radial-gradient(60rem 36rem at 50% -12rem, color-mix(in oklab, var(--color-accent) 34%, transparent), transparent 70%),
-    radial-gradient(34rem 28rem at 105% 30%, color-mix(in oklab, var(--color-accent) 16%, transparent), transparent 72%),
-    radial-gradient(30rem 26rem at -10% 85%, color-mix(in oklab, var(--color-text-accent) 12%, transparent), transparent 72%),
+    radial-gradient(60rem 36rem at 50% -12rem, color-mix(in oklab, var(--color-accent) var(--pb-wash-1), transparent), transparent 70%),
+    radial-gradient(34rem 28rem at 105% 30%, color-mix(in oklab, var(--color-accent) var(--pb-wash-2), transparent), transparent 72%),
+    radial-gradient(30rem 26rem at -10% 85%, color-mix(in oklab, var(--color-text-accent) var(--pb-wash-3), transparent), transparent 72%),
     var(--color-background-body);
   background-attachment: fixed;
 }
-
 /* Primary choice: a halo that brightens on hover. */
 .pb-glow {
   border-radius: var(--radius-container);
-  box-shadow: 0 1.5rem 4rem -1.5rem color-mix(in oklab, var(--color-accent) 70%, transparent);
-  transition: box-shadow 240ms ease;
+  box-shadow: 0 1.5rem 4rem -1.5rem color-mix(in oklab, var(--color-accent) var(--pb-halo), transparent);
+  transition: box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-.pb-glow:hover {
-  box-shadow: 0 1.75rem 5rem -1.25rem color-mix(in oklab, var(--color-accent) 90%, transparent);
+/* Hover only where there is a real pointer; touch screens get the press instead. */
+@media (hover: hover) and (pointer: fine) {
+  .pb-glow:hover {
+    box-shadow: 0 1.75rem 5rem -1.25rem color-mix(in oklab, var(--color-accent) var(--pb-halo-hover), transparent);
+  }
 }
 
 /* Icon orb inside the big choices. */
@@ -57,13 +74,13 @@ body {
 .pb-surface {
   border-radius: var(--radius-container);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 45%, transparent),
-    0 1.5rem 4rem -1rem color-mix(in oklab, var(--color-accent) 75%, transparent);
+    0 1.5rem 4rem -1rem color-mix(in oklab, var(--color-accent) var(--pb-halo), transparent);
 }
 
 /* A just-saved entry arrives with a brief glow. */
 .pb-arrived {
   border-radius: var(--radius-element);
-  animation: pb-arrive 1.6s ease-out 1;
+  animation: pb-arrive 1.2s cubic-bezier(0.23, 1, 0.32, 1) 1;
 }
 @keyframes pb-arrive {
   0% { box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent) 80%, transparent), 0 0 2.5rem color-mix(in oklab, var(--color-accent) 60%, transparent); }
@@ -77,13 +94,44 @@ body {
   border-radius: 999rem;
   background: color-mix(in oklab, var(--color-text-primary) 22%, transparent);
 }
+.pb-dot {
+  transition: background-color 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
 .pb-dot--on {
   background: var(--color-accent);
 }
+/* The current step is a pill. Only one pill at a time, so the row never changes width. */
+.pb-dot--current {
+  inline-size: 1.75rem;
+}
 
+/* Rolling numbers: the old value leaves through a clipped window. */
+.pb-roll {
+  overflow: clip;
+}
+/* A draft is waiting: one pass of light across the Add card, then still. */
+.pb-sweep {
+  position: relative;
+  overflow: clip;
+}
+.pb-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 35%, color-mix(in oklab, var(--color-on-accent) 22%, transparent) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: pb-sweep 900ms cubic-bezier(0.77, 0, 0.175, 1) 350ms 1 forwards;
+}
+@keyframes pb-sweep {
+  to { transform: translateX(100%); }
+}
 @media (prefers-reduced-motion: reduce) {
   .pb-arrived { animation: none; }
+  .pb-sweep::after { animation: none; opacity: 0; }
   .pb-glow { transition: none; }
+  .pb-dot { transition: none; }
 }
 
 /* Tag filters read as chips, not plain text. */

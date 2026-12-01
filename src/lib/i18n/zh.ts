@@ -319,6 +319,11 @@ export const zh: Copy = {
     names: { en: "English", zh: "中文", ja: "日本語" },
   },
 
+  appearance: {
+    label: "外观",
+    names: { light: "白天", dark: "黑夜" },
+  },
+
   errors: {
     retry: "重试",
     needWhatHappened: "写一下发生了什么。",

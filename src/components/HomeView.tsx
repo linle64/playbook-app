@@ -7,9 +7,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { Icon } from "@astryxdesign/core/Icon";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Button } from "@astryxdesign/core/Button";
-import { ClockIcon, PlusIcon } from "@heroicons/react/24/outline";
+import { HistoryIcon, PlusIcon } from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
-import { MotionVStack, softSpring } from "./motion/primitives";
+import { MotionVStack, press, useCalm } from "./motion/primitives";
 
 type Props = {
   entryCount: number | null;
@@ -28,26 +28,23 @@ export function HomeView({ entryCount, hasDraft, isFromReminder, isDisabled, onA
 
   return (
     <VStack gap={6}>
-      <MotionVStack gap={1} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={softSpring}>
-        <Heading level={1} type="display-3" textWrap="balance">
-          {isFromReminder ? copy.capture.reminderHeading : copy.capture.heading}
-        </Heading>
-      </MotionVStack>
+      <Heading level={1} type="display-3" textWrap="balance">
+        {isFromReminder ? copy.capture.reminderHeading : copy.capture.heading}
+      </Heading>
 
       <BigChoice
-        delay={0.04}
         label={hasDraft ? copy.home.resume : copy.home.add}
         hint={copy.home.addHint}
         icon={PlusIcon}
         isPrimary
+        hasSweep={hasDraft}
         isDisabled={isDisabled}
         onClick={onAdd}
       />
       <BigChoice
-        delay={0.1}
         label={copy.home.history}
         hint={entryCount === null ? copy.list.loading : isEmpty ? copy.list.empty : copy.home.historyHint(entryCount)}
-        icon={ClockIcon}
+        icon={HistoryIcon}
         isDisabled={isDisabled}
         onClick={onHistory}
       />
@@ -66,28 +63,31 @@ function BigChoice({
   hint,
   icon,
   isPrimary = false,
+  hasSweep = false,
   isDisabled,
-  delay,
   onClick,
 }: {
   label: string;
   hint: string;
   icon: typeof PlusIcon;
   isPrimary?: boolean;
+  /** One pass of light across the card: there is an unfinished draft waiting. */
+  hasSweep?: boolean;
   isDisabled: boolean;
-  delay: number;
   onClick: () => void;
 }) {
+  const calm = useCalm();
   return (
     <MotionVStack
-      initial={{ opacity: 0, y: 18, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...softSpring, delay }}
-      whileHover={isDisabled ? undefined : { y: -3 }}
-      whileTap={isDisabled ? undefined : { scale: 0.97 }}
+      // Same transform shape in every state so Motion can blend between them.
+      initial={false}
+      animate={calm({ transform: "translateY(0rem) scale(1)" })}
+      whileHover={isDisabled ? undefined : calm({ transform: "translateY(-0.125rem) scale(1)" })}
+      whileTap={isDisabled ? undefined : calm({ transform: "translateY(0rem) scale(0.97)" })}
+      transition={press}
       className={isPrimary ? "pb-glow" : undefined}
     >
-      <ClickableCard label={label} onClick={onClick} isDisabled={isDisabled} padding={6} variant={isPrimary ? "purple" : "default"} elevation="med">
+      <ClickableCard label={label} onClick={onClick} isDisabled={isDisabled} className={hasSweep ? "pb-sweep" : undefined} padding={6} variant={isPrimary ? "purple" : "default"} elevation="med">
         <HStack gap={4} vAlign="center">
           <VStack className={isPrimary ? "pb-orb pb-orb--primary" : "pb-orb"} hAlign="center" vAlign="center">
             <Icon icon={icon} size="lg" color={isPrimary ? "inherit" : "accent"} />

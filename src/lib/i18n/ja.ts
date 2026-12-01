@@ -324,6 +324,11 @@ export const ja: Copy = {
     names: { en: "English", zh: "中文", ja: "日本語" },
   },
 
+  appearance: {
+    label: "テーマ",
+    names: { light: "ライト", dark: "ダーク" },
+  },
+
   errors: {
     retry: "再試行",
     needWhatHappened: "何が起きたかを書いてください。",

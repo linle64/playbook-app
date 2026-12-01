@@ -7,11 +7,11 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Text } from "@astryxdesign/core/Text";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { PlusIcon } from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
 import type { Entry, EntryInput } from "@/lib/entries/schema";
 import { EntryList } from "./EntryList";
-import { MotionVStack, enter } from "./motion/primitives";
+import { MotionVStack, useEnter } from "./motion/primitives";
 
 type Props = {
   entries: Entry[];
@@ -26,6 +26,7 @@ type Props = {
 /** Everything saved so far, newest first, with a quick text filter on top. */
 export function HistoryView({ entries, highlightId, onAdd, onUpdate, onDelete, onUse }: Props) {
   const copy = useCopy();
+  const enter = useEnter();
   const [query, setQuery] = useState("");
 
   const visible = useMemo(() => {

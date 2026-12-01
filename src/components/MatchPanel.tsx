@@ -10,9 +10,9 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { Item } from "@astryxdesign/core/Item";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Button } from "@astryxdesign/core/Button";
-import { CheckIcon, LightBulbIcon } from "@heroicons/react/24/outline";
+import { CheckIcon, LightbulbIcon } from "lucide-react";
 import { AnimatePresence } from "motion/react";
-import { MotionVStack, spring, quick } from "./motion/primitives";
+import { MotionVStack, spring, quick, useCalm } from "./motion/primitives";
 import { useCopy, useFormatDate } from "@/lib/i18n/client";
 import type { Match } from "@/lib/entries/match";
 
@@ -30,6 +30,7 @@ type Props = {
 
 export function MatchPanel({ matches, isSearching, onUse }: Props) {
   const copy = useCopy();
+  const calm = useCalm();
   const formatDate = useFormatDate();
   const [strong, ...rest] = matches[0]?.tier === "strong" ? matches : [undefined, ...matches];
   const maybes = rest.filter((m): m is Match => Boolean(m));
@@ -41,15 +42,15 @@ export function MatchPanel({ matches, isSearching, onUse }: Props) {
         <MotionVStack
           key={strong.id}
           className="pb-surface"
-          initial={{ opacity: 0, y: 28, scale: 0.94, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: 12, scale: 0.97, transition: quick }}
+          initial={calm({ opacity: 0, transform: "translateY(1.25rem) scale(0.96)", filter: "blur(0.25rem)" })}
+          animate={calm({ opacity: 1, transform: "translateY(0rem) scale(1)", filter: "blur(0rem)" })}
+          exit={calm({ opacity: 0, transform: "translateY(0.5rem) scale(0.98)", filter: "blur(0rem)", transition: quick })}
           transition={spring}
         >
         <Card variant="purple" padding={5} elevation="high">
           <VStack gap={2}>
             <HStack gap={2} vAlign="center">
-              <Icon icon={LightBulbIcon} size="md" color="accent" />
+              <Icon icon={LightbulbIcon} size="md" color="accent" />
               <Text type="label" color="accent" weight="semibold">
                 {copy.match.strongHeading}
               </Text>

@@ -26,7 +26,7 @@ milestones M1–M3) and v3 (next goals G1–G4); their requirements live in `.ki
 - **No onboarding tutorial.** Placeholders are examples ("e.g. …"). Brain dump fills an
   empty playbook on day one.
 - **Short, plain copy.** No counters, no duplicated notices, no clutter on 375 px screens.
-- **Motion rewards, never distracts.** Dark, quiet canvas; light and motion only on the moments
+- **Motion rewards, never distracts.** Quiet canvas (white by day, dark by night); light and motion only on the moments
   that pay off (old fix rising, entry arriving in History, step change). Nothing loops. Motion
   follows the OS reduced-motion setting (`MotionConfig reducedMotion="user"`).
 

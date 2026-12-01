@@ -31,7 +31,7 @@ ADHD-driven design rules: no modals or confirm dialogs (save, then Undo), drafts
 | Area | Choice |
 |---|---|
 | App | Next.js 16 (App Router, Turbopack, `src/proxy.ts`), React 19, TypeScript |
-| UI | [Astryx](https://github.com/meta/astryx) components + a custom dark glass `playbook` theme (built with the Astryx theme editor), [Motion](https://motion.dev) for animation |
+| UI | [Astryx](https://github.com/meta/astryx) components + a custom glass `playbook` theme with day and night modes (built with the Astryx theme editor), [Lucide](https://lucide.dev) icons, [Motion](https://motion.dev) for animation |
 | Data / auth | Supabase: Postgres, pgvector (HNSW), full-text search, RLS, anonymous sign-in, email OTP, Turnstile CAPTCHA, pg_cron |
 | AI | Gemini API: `gemini-flash-lite-latest` (splitting, structured JSON), `gemini-embedding-001` at 768 dims (search) |
 | Agents | `@modelcontextprotocol/sdk`, Streamable HTTP, stateless |

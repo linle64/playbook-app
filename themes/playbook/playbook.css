@@ -193,7 +193,7 @@
     --color-syntax-added-marker: var(--color-syntax-punctuation);
     --color-syntax-removed-marker: var(--color-syntax-punctuation);
     --color-background-surface: light-dark(#ffffff, #222437);
-    --color-background-body: light-dark(#eff0f7, #181a2a);
+    --color-background-body: light-dark(#ffffff, #181a2a);
     --color-background-card: light-dark(#ffffff, #181a2a);
     --color-background-popover: light-dark(#ffffff, #181a2a);
     --color-background-muted: light-dark(#eff0f7, #181a2a);

@@ -9,7 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Button } from "@astryxdesign/core/Button";
 import { IconLine } from "./IconLine";
-import { CheckIcon } from "@heroicons/react/24/outline";
+import { CheckIcon } from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
 import { isEmail } from "@/lib/auth/email";
 import { joinProWaitlist, proClicked } from "@/app/actions/growth";

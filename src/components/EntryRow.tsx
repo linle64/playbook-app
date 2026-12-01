@@ -10,9 +10,10 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Button } from "@astryxdesign/core/Button";
 import { Token } from "@astryxdesign/core/Token";
 import { Icon } from "@astryxdesign/core/Icon";
-import { ChevronDownIcon, ChevronRightIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useCopy, useFormatDate } from "@/lib/i18n/client";
 import { parseTags, type Entry, type EntryInput } from "@/lib/entries/schema";
+import { RollingNumber } from "./motion/RollingNumber";
 
 type Props = {
   entry: Entry;
@@ -50,9 +51,7 @@ export function EntryRow({ entry, isOpen, onToggle, onUpdate, onDelete, onUse }:
               {formatDate(entry.created_at)}
             </Text>
             {entry.used_count > 0 && (
-              <Text type="supporting" color="accent" hasTabularNumbers>
-                {`${entry.used_count}×`}
-              </Text>
+              <RollingNumber value={entry.used_count} suffix="×" type="supporting" color="accent" />
             )}
           </VStack>
         }

@@ -10,7 +10,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { useToast } from "@astryxdesign/core/Toast";
-import { BookOpenIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon } from "lucide-react";
 import { useCopy } from "@/lib/i18n/client";
 import { useSession } from "@/lib/auth/use-session";
 import { useTurnstile } from "@/lib/auth/use-turnstile";
@@ -36,7 +36,7 @@ import { AddFlow } from "./AddFlow";
 import { HomeView } from "./HomeView";
 import { HistoryView } from "./HistoryView";
 import { AnimatePresence } from "motion/react";
-import { MotionVStack, enter } from "./motion/primitives";
+import { MotionVStack, useEnter } from "./motion/primitives";
 import { hasFlowDraft } from "@/lib/entries/draft";
 import { UpgradeBanner } from "./UpgradeBanner";
 import { AccountMenu } from "./AccountMenu";
@@ -75,6 +75,7 @@ const UPGRADE_DISMISSED_KEY = "playbook:upgrade-dismissed:v1";
 
 export function PlaybookApp() {
   const copy = useCopy();
+  const enter = useEnter();
   const { mountChallenge, getToken: getCaptchaToken } = useTurnstile();
   const session = useSession({ getCaptchaToken });
   const showToast = useToast();
