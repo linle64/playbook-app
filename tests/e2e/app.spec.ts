@@ -3,14 +3,33 @@ import { readFile } from "node:fs/promises";
 import { readFileSync as readFileSyncNode } from "node:fs";
 import { strToU8, unzipSync, zipSync } from "fflate";
 
-const note = (page: Page) => page.getByLabel("What happened, and what fixed it?");
 const list = (page: Page) => page.getByRole("list", { name: "Your playbook" });
+/** Step 1 box of the add flow (also where old fixes surface while typing). */
+const note = (page: Page) => page.getByLabel("What's the problem?");
 
-/** Saves a note and waits until the AI split has replaced the provisional text. */
+/** Home → "Add a fix" card. */
+async function openAdd(page: Page) {
+  // On History, "Add a fix" is an icon button; on Home it's the big card (click its text).
+  const searchBox = page.getByRole("searchbox", { name: "Search your fixes" });
+  if (await searchBox.isVisible().catch(() => false)) await page.getByRole("button", { name: "Add a fix" }).click();
+  else await page.getByText(/^(Add a fix|Continue your draft)$/).click();
+  await expect(note(page)).toBeVisible();
+}
+
+/**
+ * Saves through the three cards. `text` keeps the old "<problem>, fixed it by <fix>"
+ * shape so tests read naturally; it is split here into the two cards.
+ */
 async function addNote(page: Page, text: string, expectProblem: string) {
-  await note(page).fill(text);
+  const m = text.match(/^(.*?)(?:,\s*)?(?:fixed it by|what worked was)\s+([\s\S]*)$/i);
+  const problem = (m ? m[1] : text).trim();
+  const solution = m ? m[2].trim() : "";
+  await openAdd(page);
+  await note(page).fill(problem);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("What fixed it?").fill(solution);
+  await page.getByRole("button", { name: solution ? "Next" : "Skip", exact: true }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(note(page)).toHaveValue("");
   await expect(list(page).getByText(expectProblem, { exact: true })).toBeVisible();
   await expect(list(page).getByText("Organizing…")).toHaveCount(0);
 }
@@ -45,23 +64,20 @@ test("describing a problem you solved before shows the old fix while typing", as
   await page.goto("/");
   await addNote(page, "Kitchen sink drains slowly, fixed it by pouring baking soda then vinegar", "Kitchen sink drains slowly");
   await addNote(page, "Toddler refuses afternoon nap, fixed it by darkening the room", "Toddler refuses afternoon nap");
-
-  // Typing a similar problem: no save needed, the old fix shows up.
+  // Card 1 of a new fix: typing a similar problem brings the old fix back, no save needed.
+  await openAdd(page);
   await note(page).fill("kitchen sink drains slowly again");
   await expect(page.getByText("You've solved this before")).toBeVisible();
   await expect(page.getByText("pouring baking soda then vinegar").first()).toBeVisible();
-
   // An unrelated problem shows nothing.
   await note(page).fill("passport renewal paperwork question");
   await expect(page.getByText("You've solved this before")).toBeHidden();
   await expectNoHorizontalScroll(page);
 });
 
-test("if the AI split fails the note is still saved, word for word", async ({ page }) => {
+test("the user's own problem and fix are kept exactly, even when the AI fails", async ({ page }) => {
   await page.goto("/");
-  await note(page).fill("AIFAIL printer offline\nremoved it and added it back by IP");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(list(page).getByText("AIFAIL printer offline", { exact: true })).toBeVisible();
+  await addNote(page, "AIFAIL printer offline, fixed it by removed it and added it back by IP", "AIFAIL printer offline");
   await list(page).getByText("AIFAIL printer offline", { exact: true }).click();
   await expect(list(page).getByText("removed it and added it back by IP")).toBeVisible();
   await expect(page.getByText(/Saved as written/)).toBeVisible();
@@ -69,18 +85,22 @@ test("if the AI split fails the note is still saved, word for word", async ({ pa
 
 test("undo right after saving removes the entry", async ({ page }) => {
   await page.goto("/");
-  await note(page).fill("Dishwasher smells, fixed it by cleaning the filter");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(list(page)).toBeVisible();
+  await addNote(page, "Dishwasher smells, fixed it by cleaning the filter", "Dishwasher smells");
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByText("Nothing here yet.")).toBeVisible();
+  await expect(page.getByText("Nothing here yet.", { exact: false })).toBeVisible();
 });
 
-test("a half-written draft survives a reload", async ({ page }) => {
+test("a half-written fix survives a reload and reopens where it was", async ({ page }) => {
   await page.goto("/");
-  await note(page).fill("Car won't start in the cold\nBattery terminals were corroded");
+  await openAdd(page);
+  await note(page).fill("Car won't start in the cold");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("What fixed it?").fill("Battery terminals were corroded");
   await page.reload();
-  await expect(note(page)).toHaveValue("Car won't start in the cold\nBattery terminals were corroded");
+  // Back on card 2 with both answers kept.
+  await expect(page.getByLabel("What fixed it?")).toHaveValue("Battery terminals were corroded");
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(note(page)).toHaveValue("Car won't start in the cold");
 });
 
 test("tag filter, inline edit, delete and undo delete", async ({ page }) => {
@@ -129,7 +149,7 @@ test("export downloads every entry as JSON, including the original text", async 
   expect(file.app).toBe("playbook");
   expect(file.entries).toHaveLength(1);
   expect(file.entries[0].problem).toBe("Printer offline");
-  expect(file.entries[0].raw_text).toBe("Printer offline, fixed it by re-adding it");
+  expect(file.entries[0].raw_text).toBe("Printer offline\n\nre-adding it");
   expect(file.entries[0]).not.toHaveProperty("user_id");
   expect(file.entries[0]).not.toHaveProperty("problem_embedding");
 });
@@ -146,14 +166,15 @@ test("login page fits a 375px screen and warns anonymous users", async ({ page }
 test("'Used it again' from the match card counts the use and celebrates the first one", async ({ page }) => {
   await page.goto("/");
   await addNote(page, "Kitchen sink drains slowly, fixed it by pouring baking soda then vinegar", "Kitchen sink drains slowly");
+  await openAdd(page);
   await note(page).fill("kitchen sink drains slowly again");
   await expect(page.getByText("You've solved this before")).toBeVisible();
   await page.getByRole("button", { name: "Used it again" }).first().click();
   // Toast text also lives in a screen-reader live region, hence .first().
   await expect(page.getByText("That's one problem you didn't have to solve twice.").first()).toBeVisible();
 
-  // Second use, from the entry itself.
-  await note(page).fill("");
+  // Second use, from the entry itself (using an old fix ends the add flow and returns home).
+  await page.getByText("History", { exact: true }).click();
   await list(page).getByText("Kitchen sink drains slowly", { exact: true }).click();
   await list(page).getByRole("button", { name: "Used it again" }).click();
   await expect(page.getByText("Nice. That fix has saved you 2 times.").first()).toBeVisible();
@@ -179,6 +200,7 @@ test("brain dump: offered on an empty playbook, split, untick one, save the rest
   await expect(list(page).getByText("Sink drains slowly", { exact: true })).toBeVisible();
   await expect(list(page).getByText("Toddler won't nap")).toHaveCount(0);
   // Brain-dumped entries get embedded too, so they show up while typing.
+  await openAdd(page);
   await note(page).fill("printer offline again today");
   await expect(page.getByText("You've solved this before")).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -304,6 +326,7 @@ test("events carry only an event name, never entry text", async ({ page, request
   const secret = "Embarrassing secret problem 8c1f";
   await page.goto("/");
   await addNote(page, `${secret}, fixed it by asking a friend`, `${secret}`);
+  await openAdd(page);
   await note(page).fill(`${secret} again`);
   await expect(page.getByText("You've solved this before")).toBeVisible();
   await page.getByRole("button", { name: "Used it again" }).first().click();
@@ -396,6 +419,7 @@ test("MCP: an agent with a token can add, find, mark used and list; revoking cut
 
   // The agent's entry shows up in the app.
   await page.reload();
+  await page.getByText("History", { exact: true }).click();
   await expect(list(page).getByText("Garage door remote stopped working", { exact: true })).toBeVisible();
 
   // Revoke in the app: the same token is refused right away.
@@ -484,9 +508,10 @@ test("Mem import: real export, non-fix notes left unticked, original dates kept,
 
   // Imported fixes come back while typing.
   await page.waitForTimeout(1500);
+  await openAdd(page);
   await note(page).fill("heater keeps tripping the breaker again tonight");
   await expect(page.getByText("You've solved this before")).toBeVisible();
-  await note(page).fill("");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
 
   // Same file again: the 4 imported notes are recognised; only the unticked ones are offered.
   await openImport(page);
@@ -533,7 +558,11 @@ test.describe("languages", () => {
     test("saves a Chinese note, AI keeps the language, and a reworded problem brings it back", async ({ page }) => {
       await page.goto("/");
       await expect(page.getByRole("heading", { name: "你刚刚搞定了什么？" })).toBeVisible();
-      await page.getByLabel("遇到了什么问题，怎么解决的？").fill("电暖器一开就跳闸, fixed it by 先检查断路器，别和电热水壶同时用");
+      await page.getByText("添加解法", { exact: true }).click();
+      await page.getByLabel("遇到了什么问题？").fill("电暖器一开就跳闸");
+      await page.getByRole("button", { name: "下一步", exact: true }).click();
+      await page.getByLabel("怎么解决的？").fill("先检查断路器，别和电热水壶同时用");
+      await page.getByRole("button", { name: "下一步", exact: true }).click();
       await page.getByRole("button", { name: "保存", exact: true }).click();
       await expect(page.getByRole("list", { name: "你的解法库" }).getByText("电暖器一开就跳闸", { exact: true })).toBeVisible();
       await expect(page.getByText("正在整理…")).toHaveCount(0);

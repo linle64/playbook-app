@@ -27,9 +27,42 @@ export const zh: Copy = {
     organizeFailed: "已按原文保存。想整理的话点开编辑。",
   },
 
+  home: {
+    add: "添加解法",
+    addHint: "刚搞定一件事？三步就记好。",
+    history: "历史",
+    historyHint: (n: number) => `你已经搞定了 ${n} 件事`,
+    resume: "继续写草稿",
+    home: "首页",
+  },
+
+  flow: {
+    step: (n: number, total: number) => `第 ${n} 步，共 ${total} 步`,
+    problemLabel: "遇到了什么问题？",
+    problemHint: "正卡在这上面？描述一下，我们帮你找以前的解法。",
+    problemPlaceholder: "例如：笔记本的 Wi-Fi 老是断",
+    solutionLabel: "怎么解决的？",
+    solutionHint: "下次要用到的每一步、每个数字和名字都写上。",
+    solutionPlaceholder: "例如：切换到 5GHz 网络",
+    reviewHeading: "保存这个解法？",
+    reviewNote: "保存后会自动帮你打标签。",
+    next: "下一步",
+    back: "上一步",
+    skip: "跳过",
+    save: "保存",
+    cancel: "取消",
+    useThis: "就是它，又用上了",
+  },
+
+  history: {
+    searchLabel: "搜索你的解法",
+    searchPlaceholder: "搜索问题、解法和标签",
+    noResults: "没有匹配的解法。",
+  },
+
   list: {
     heading: "你的解法库",
-    empty: "这里还是空的。把第一个解法写进上面的输入框吧。",
+    empty: "这里还是空的。点“添加解法”记下第一个吧。",
     emptyFiltered: "没有同时带这些标签的记录。",
     filterLabel: "按标签筛选",
     clearFilter: "显示全部",

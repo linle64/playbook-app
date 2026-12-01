@@ -27,9 +27,42 @@ export const ja: Copy = {
     organizeFailed: "書いたとおりに保存しました。整えたいときはタップして編集してください。",
   },
 
+  home: {
+    add: "解決法を追加",
+    addHint: "いま何か解決しましたか？3ステップで記録できます。",
+    history: "履歴",
+    historyHint: (n: number) => `これまでに解決したこと：${n}件`,
+    resume: "下書きの続きを書く",
+    home: "ホーム",
+  },
+
+  flow: {
+    step: (n: number, total: number) => `ステップ ${n} / ${total}`,
+    problemLabel: "どんな問題ですか？",
+    problemHint: "いま困っていますか？書いてみてください。前の解決法を探します。",
+    problemPlaceholder: "例：ノートPCのWi-Fiがよく切れる",
+    solutionLabel: "どう解決しましたか？",
+    solutionHint: "次に必要になる手順、数字、名前をすべて書いておきましょう。",
+    solutionPlaceholder: "例：5GHzのネットワークに切り替えた",
+    reviewHeading: "この解決法を保存しますか？",
+    reviewNote: "タグは保存後に自動で付きます。",
+    next: "次へ",
+    back: "戻る",
+    skip: "スキップ",
+    save: "保存",
+    cancel: "キャンセル",
+    useThis: "これだ、また使えた",
+  },
+
+  history: {
+    searchLabel: "解決法を検索",
+    searchPlaceholder: "問題・解決法・タグを検索",
+    noResults: "一致する解決法はありません。",
+  },
+
   list: {
     heading: "あなたのPlaybook",
-    empty: "まだ何もありません。最初の解決法を上の入力欄に書いてみましょう。",
+    empty: "まだ何もありません。「解決法を追加」から最初の1件を保存しましょう。",
     emptyFiltered: "これらのタグがすべて付いた記録はありません。",
     filterLabel: "タグで絞り込む",
     clearFilter: "すべて表示",

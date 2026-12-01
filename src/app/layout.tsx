@@ -12,16 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
-  ],
+  themeColor: "#0b0b1a",
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getRequestLocale();
   return (
-    <html lang={INTL_LOCALE[locale]}>
+    <html lang={INTL_LOCALE[locale]} data-theme="dark">
       <body>
         <Providers locale={locale}>{children}</Providers>
       </body>

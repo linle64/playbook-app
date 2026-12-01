@@ -28,9 +28,42 @@ export const en = {
     organizeFailed: "Saved as written. Tap to edit if you want to tidy it up.",
   },
 
+  home: {
+    add: "Add a fix",
+    addHint: "Just solved something? Three quick steps.",
+    history: "History",
+    historyHint: (n: number) => (n === 1 ? "1 fix you've figured out" : `${n} fixes you've figured out`),
+    resume: "Continue your draft",
+    home: "Home",
+  },
+
+  flow: {
+    step: (n: number, total: number) => `Step ${n} of ${total}`,
+    problemLabel: "What's the problem?",
+    problemHint: "Stuck right now? Describe it and we'll look for an old fix.",
+    problemPlaceholder: "e.g. Wi-Fi keeps dropping on my laptop",
+    solutionLabel: "What fixed it?",
+    solutionHint: "Every step, number and name you'll want next time.",
+    solutionPlaceholder: "e.g. Switched to the 5GHz network",
+    reviewHeading: "Save this fix?",
+    reviewNote: "Tags are added for you after saving.",
+    next: "Next",
+    back: "Back",
+    skip: "Skip",
+    save: "Save",
+    cancel: "Cancel",
+    useThis: "That's it, used it again",
+  },
+
+  history: {
+    searchLabel: "Search your fixes",
+    searchPlaceholder: "Search problems, fixes and tags",
+    noResults: "No fixes match that.",
+  },
+
   list: {
     heading: "Your playbook",
-    empty: "Nothing here yet. Your first fix goes in the box above.",
+    empty: "Nothing here yet. Tap Add a fix to save your first one.",
     emptyFiltered: "No entries have all of these tags.",
     filterLabel: "Filter by tag",
     clearFilter: "Show all",

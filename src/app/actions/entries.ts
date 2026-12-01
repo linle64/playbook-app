@@ -81,6 +81,31 @@ export async function captureNote(rawText: string): Promise<ActionResult<Entry>>
 }
 
 /**
+ * Add-flow save (three cards): the user already separated problem and fix, so
+ * those are stored exactly as typed. The AI step afterwards only adds tags and
+ * context; it never rewrites what the user wrote.
+ */
+export async function saveFix(problem: string, solution: string): Promise<ActionResult<Entry>> {
+  const parsed = entryInputSchema.safeParse({ problem, solution });
+  if (!parsed.success) return fail("invalid", (await getServerCopy()).errors.needProblem);
+  const ctx = await authed();
+  if (!ctx) return fail("unauthorized");
+  const { data, error } = await ctx.supabase
+    .from("entries")
+    .insert({
+      ...parsed.data,
+      raw_text: toRawText(parsed.data),
+      ai_status: isAiEnabled() ? "pending" : "manual",
+      user_id: ctx.user.id,
+    })
+    .select(ENTRY_COLUMNS)
+    .single();
+  if (error) return fail("failed");
+  await trackEntryMilestones(ctx.supabase);
+  return { ok: true, data: data as Entry };
+}
+
+/**
  * Finishes an entry: AI split for pending notes, then the embedding used for
  * semantic search. Safe to call repeatedly; each step only runs if needed.
  * Any AI failure leaves the stored text untouched.
@@ -106,9 +131,14 @@ export async function processEntry(id: string): Promise<ActionResult<Entry>> {
     // Over the daily AI limit: keep the note exactly as written.
     const split = (await allow(ctx.supabase, "split")) ? await splitNote(entry.raw_text, existingTags) : null;
     if (!split) await track(ctx.supabase, "ai_fallback");
-    const patch = split
-      ? { problem: split.problem, solution: split.solution, context: split.context, tags: split.tags, ai_status: "done" }
-      : { ai_status: "failed" };
+    // Entries saved from the add flow already have the user's own problem and fix:
+    // keep them, take only tags (and context if empty) from the AI.
+    const isStructured = Boolean(entry.solution);
+    const patch = !split
+      ? { ai_status: "failed" }
+      : isStructured
+        ? { context: entry.context ?? split.context, tags: split.tags, ai_status: "done" }
+        : { problem: split.problem, solution: split.solution, context: split.context, tags: split.tags, ai_status: "done" };
     const { data: updated, error: updateError } = await ctx.supabase
       .from("entries")
       .update({ ...patch, embedding_model: null, problem_embedding: null })

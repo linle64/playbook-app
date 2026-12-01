@@ -13,8 +13,12 @@ milestones M1–M3) and v3 (next goals G1–G4); their requirements live in `.ki
 
 - **Two things are hard for the user:** remembering to write a fix down, and remembering the
   app exists when stuck. Every change must reduce one of these, never add to them.
-- **One box.** The capture box is also the search box. Old fixes appear while typing
-  (debounced), without pressing search.
+- **Two choices on home: Add and History.** Nothing else competes for attention.
+- **Add is at most three cards** (problem → fix → review/save). Old fixes surface on card 1
+  while typing; "That's it, used it again" ends the flow right there. Drafts resume on the card
+  where the user left.
+- **The user's words are final.** In the add flow, the problem and fix are saved as typed; AI
+  only adds tags/context.
 - **Never block with a modal or a confirm dialog.** Save immediately and offer Undo
   (toast). Panels open inline on the page.
 - **Never lose text.** Drafts persist in localStorage. If the AI split fails, the note is
@@ -22,6 +26,9 @@ milestones M1–M3) and v3 (next goals G1–G4); their requirements live in `.ki
 - **No onboarding tutorial.** Placeholders are examples ("e.g. …"). Brain dump fills an
   empty playbook on day one.
 - **Short, plain copy.** No counters, no duplicated notices, no clutter on 375 px screens.
+- **Motion rewards, never distracts.** Dark, quiet canvas; light and motion only on the moments
+  that pay off (old fix rising, entry arriving in History, step change). Nothing loops. Motion
+  follows the OS reduced-motion setting (`MotionConfig reducedMotion="user"`).
 
 ## Privacy rules
 

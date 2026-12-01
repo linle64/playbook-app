@@ -11,6 +11,8 @@ import { Item } from "@astryxdesign/core/Item";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckIcon, LightBulbIcon } from "@heroicons/react/24/outline";
+import { AnimatePresence } from "motion/react";
+import { MotionVStack, spring, quick } from "./motion/primitives";
 import { useCopy, useFormatDate } from "@/lib/i18n/client";
 import type { Match } from "@/lib/entries/match";
 
@@ -34,18 +36,27 @@ export function MatchPanel({ matches, isSearching, onUse }: Props) {
 
   return (
     <VStack gap={3} aria-live="polite" aria-busy={isSearching}>
+      <AnimatePresence mode="popLayout">
       {strong && (
-        <Card variant="teal" padding={4}>
+        <MotionVStack
+          key={strong.id}
+          className="pb-surface"
+          initial={{ opacity: 0, y: 28, scale: 0.94, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: 12, scale: 0.97, transition: quick }}
+          transition={spring}
+        >
+        <Card variant="purple" padding={5} elevation="high">
           <VStack gap={2}>
             <HStack gap={2} vAlign="center">
               <Icon icon={LightBulbIcon} size="md" color="accent" />
-              <Heading level={2} accessibilityLevel={2}>
+              <Text type="label" color="accent" weight="semibold">
                 {copy.match.strongHeading}
-              </Heading>
+              </Text>
             </HStack>
-            <Text weight="semibold" as="p" display="block">
+            <Heading level={2} textWrap="pretty">
               {strong.problem}
-            </Text>
+            </Heading>
             <Text as="p" display="block" textWrap="pretty">
               {strong.solution ?? copy.match.noFix}
             </Text>
@@ -55,7 +66,7 @@ export function MatchPanel({ matches, isSearching, onUse }: Props) {
                 {strong.used_count > 0 && ` · ${copy.list.usedCount(strong.used_count)}`}
               </Text>
               {strong.tags.map((tag) => (
-                <Token key={tag} label={tag} size="sm" color="teal" />
+                <Token key={tag} label={tag} size="sm" color="purple" />
               ))}
             </HStack>
             <Button
@@ -66,7 +77,9 @@ export function MatchPanel({ matches, isSearching, onUse }: Props) {
             />
           </VStack>
         </Card>
+        </MotionVStack>
       )}
+      </AnimatePresence>
 
       {maybes.length > 0 && (
         <VStack gap={1}>

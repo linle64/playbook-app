@@ -117,7 +117,7 @@ function EntryDetail({
       {entry.tags.length > 0 && (
         <HStack gap={1} wrap="wrap">
           {entry.tags.map((tag) => (
-            <Token key={tag} label={tag} size="sm" color="teal" />
+            <Token key={tag} label={tag} size="sm" color="purple" />
           ))}
         </HStack>
       )}

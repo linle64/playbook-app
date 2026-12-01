@@ -12,9 +12,9 @@ Playbook is a tiny "problem → fix" journal for people who keep re-solving the 
 
 | | What it does |
 |---|---|
-| **One box** | The capture box is also the search box. Type what happened and what fixed it, in any form, and press Save. |
-| **"You've solved this before"** | While you type (600 ms pause), hybrid search (meaning + keywords) runs over your own entries. A strong match shows the full old fix in a card; weaker ones show as "Might be related". |
-| **AI organizing** | Gemini splits a messy note into problem / fix / context / tags. If the AI fails, the note is saved exactly as written: nothing is ever lost. |
+| **Two choices** | Home is just **Add a fix** and **History**. Adding takes at most three cards: the problem, the fix, then Save. |
+| **"You've solved this before"** | While you type the problem (600 ms pause), hybrid search (meaning + keywords) runs over your own entries. A strong match shows the full old fix in a card; weaker ones show as "Might be related". |
+| **AI organizing** | Your problem and fix are saved exactly as typed; Gemini adds tags. Brain dumps and imports are split by Gemini. If the AI fails, nothing is lost. |
 | **"Used it again"** | Counts how often your past self saved you, with a small celebration the first time. |
 | **Brain dump** | Write several fixes at once; Playbook splits them and you tick what to keep. Fills an empty playbook on day one. |
 | **Import from Mem** | Reads a real Mem export ZIP in the browser, picks out the notes that record a problem and its fix, keeps original dates, never imports a note twice. |
@@ -31,7 +31,7 @@ ADHD-driven design rules: no modals or confirm dialogs (save, then Undo), drafts
 | Area | Choice |
 |---|---|
 | App | Next.js 16 (App Router, Turbopack, `src/proxy.ts`), React 19, TypeScript |
-| UI | [Astryx](https://github.com/meta/astryx) components + a custom `playbook` theme (built with the Astryx theme editor) |
+| UI | [Astryx](https://github.com/meta/astryx) components + a custom dark glass `playbook` theme (built with the Astryx theme editor), [Motion](https://motion.dev) for animation |
 | Data / auth | Supabase: Postgres, pgvector (HNSW), full-text search, RLS, anonymous sign-in, email OTP, Turnstile CAPTCHA, pg_cron |
 | AI | Gemini API: `gemini-flash-lite-latest` (splitting, structured JSON), `gemini-embedding-001` at 768 dims (search) |
 | Agents | `@modelcontextprotocol/sdk`, Streamable HTTP, stateless |
@@ -55,8 +55,8 @@ npm run demo
 Open http://localhost:3000. This starts the app against [`tests/e2e/mock-supabase.mjs`](tests/e2e/mock-supabase.mjs), an in-memory stand-in for Supabase (auth, per-user data, search RPCs) and for the Gemini API. Everything works except real email and push delivery; data disappears when you stop it.
 
 Things to try:
-1. Type `Kitchen sink drains slowly, fixed it by pouring baking soda then vinegar` and press **Save**.
-2. Type `kitchen sink drains slowly again`. The **"You've solved this before"** card appears. Tap **Used it again**.
+1. Tap **Add a fix** → `Kitchen sink drains slowly` → **Next** → `Pouring baking soda then vinegar` → **Next** → **Save**.
+2. Tap **Add a fix** again and type `kitchen sink drains slowly again`. The **"You've solved this before"** card rises up. Tap **That's it, used it again**.
 3. Account menu → **Add several at once**, or **Import from Mem** with [`tests/fixtures/mem-export-sample.zip`](tests/fixtures/mem-export-sample.zip) (a synthetic export in Mem's real format).
 4. Account menu → **Keep my playbook safe** → any email → code **`123456`**. Then **Connect an agent** to create an MCP token.
 

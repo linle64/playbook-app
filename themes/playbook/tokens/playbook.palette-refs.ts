@@ -3,9 +3,12 @@
 // theme ships no shade it does not use.
 // prettier-ignore
 export const playbookPaletteRefs = {
-  accent: {
-    light: {35: '#006058', 55: '#0d9488', 85: '#a6e2d9'},
-    dark: {30: '#00534c', 55: '#0d9488', 75: '#7bcabf'},
+  neutral: {
+    light: {0: '#000000', 5: '#0e0f1e', 10: '#181a2c', 30: '#404462', 45: '#5f6382', 60: '#868bac', 85: '#d1d3e4', 95: '#eff0f7', 100: '#ffffff'},
+    dark: {0: '#000000', 5: '#0e101c', 10: '#181a2a', 15: '#222437', 35: '#4b4e6a', 65: '#9599b9', 75: '#b4b7ce', 80: '#c2c5d8', 95: '#eff0f6', 100: '#ffffff'},
   },
-  black: '#000000',
+  accent: {
+    light: {40: '#5b38cd', 55: '#7c5cff', 85: '#d1d1f2'},
+    dark: {30: '#452d99', 55: '#7c5cff', 75: '#b3adff'},
+  },
 };

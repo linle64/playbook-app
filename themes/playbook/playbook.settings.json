@@ -1,29 +1,50 @@
 {
   "name": "playbook",
   "like": "neutral",
-  "mode": "both",
+  "mode": "dark-only",
   "settings": [
-    {
-      "thing": "accent",
-      "value": "#0D9488",
-      "source": "dial"
-    },
     {
       "thing": "font",
       "value": "Plus Jakarta Sans",
       "source": "dial"
     },
     {
-      "thing": "corners",
-      "value": "large",
-      "source": "dial"
-    },
-    {
       "thing": "spacing",
       "value": "roomy",
       "source": "dial"
+    },
+    {
+      "thing": "surfaces",
+      "value": "glass",
+      "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#7C5CFF",
+      "source": "dial"
+    },
+    {
+      "thing": "neutral",
+      "value": "#6B6F8E",
+      "source": "dial"
+    },
+    {
+      "thing": "vibrancy",
+      "value": "70",
+      "source": "dial"
+    },
+    {
+      "thing": "corners",
+      "value": "round",
+      "source": "dial"
+    },
+    {
+      "thing": "headings",
+      "value": "bold",
+      "source": "dial",
+      "axis": "weight"
     }
   ],
   "lifted": [],
-  "palette": "68b1414f79307a8b118ac0ff4d6a51d267f076f87bf3a27f782972f2fb1e7ceb"
+  "palette": "35f78d8f649bc7e5e69c93716d30e0bb5bae228915a7bfa9ad05546b55ab5df9"
 }

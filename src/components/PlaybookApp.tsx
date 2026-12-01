@@ -22,7 +22,7 @@ const needsProcessing = (e: Entry) => e.ai_status === "pending" || !e.embedding_
 /** Catch-up work done per page load (e.g. M1 entries saved before search existed). */
 const BACKFILL_PER_LOAD = 10;
 import {
-  captureNote,
+  saveFix,
   deleteEntry,
   exportEntries,
   listEntries,
@@ -32,8 +32,12 @@ import {
   updateEntry,
   type ActionResult,
 } from "@/app/actions/entries";
-import { CaptureForm } from "./CaptureForm";
-import { EntryList } from "./EntryList";
+import { AddFlow } from "./AddFlow";
+import { HomeView } from "./HomeView";
+import { HistoryView } from "./HistoryView";
+import { AnimatePresence } from "motion/react";
+import { MotionVStack, enter } from "./motion/primitives";
+import { hasFlowDraft } from "@/lib/entries/draft";
 import { UpgradeBanner } from "./UpgradeBanner";
 import { AccountMenu } from "./AccountMenu";
 import { BrainDumpPanel } from "./BrainDumpPanel";
@@ -44,6 +48,7 @@ import { ImportPanel } from "./ImportPanel";
 import { emailLinked } from "@/app/actions/growth";
 
 type Panel = "dump" | "reminder" | "pro" | "agent" | "import" | null;
+type View = "home" | "add" | "history";
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 
 /** Last loaded list per user, so the app still shows entries offline. */
@@ -83,6 +88,9 @@ export function PlaybookApp() {
   const [installPrompt, setInstallPrompt] = useState<InstallPrompt | null>(null);
   const [isFromReminder, setIsFromReminder] = useState(false);
   const [isSlowStart, setIsSlowStart] = useState(false);
+  const [view, setView] = useState<View>("home");
+  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [hasDraft, setHasDraft] = useState(false);
 
   const userId = session.status === "ready" ? session.user.id : null;
   const isAnonymous = session.status === "ready" && session.isAnonymous;
@@ -144,6 +152,10 @@ export function PlaybookApp() {
     const params = new URLSearchParams(window.location.search);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read the URL once on mount
     setIsFromReminder(params.get("from") === "reminder");
+    // From the weekly reminder, or with a half-written fix: go straight to the cards.
+    const draft = hasFlowDraft();
+    setHasDraft(draft);
+    if (params.get("from") === "reminder" || draft) setView("add");
     // /welcome links here with ?pro=1 so the fake-door click is counted for a real session.
     if (params.get("pro") === "1") setPanel("pro");
     if (params.get("import") === "mem") setPanel("import");
@@ -164,8 +176,8 @@ export function PlaybookApp() {
     setIsUpgradeDismissed(window.localStorage.getItem(UPGRADE_DISMISSED_KEY) === "1");
   }, []);
 
-  const handleSave = async (rawText: string) => {
-    const result = await captureNote(rawText);
+  const handleSave = async (problem: string, solution: string) => {
+    const result = await saveFix(problem, solution);
     if (!result.ok) {
       toastError(result);
       return false;
@@ -193,6 +205,10 @@ export function PlaybookApp() {
       ),
     });
     void finish(saved.id);
+    setHighlightId(saved.id);
+    setHasDraft(false);
+    setView("history");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return true;
   };
 
@@ -263,6 +279,7 @@ export function PlaybookApp() {
 
   const handleDumpSaved = (saved: Entry[]) => {
     setPanel(null);
+    setView("history");
     setEntries((list) => [...saved, ...(list ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)));
     showToast({ body: copy.dump.saved(saved.length), uniqueID: "dump" });
     void (async () => {
@@ -272,6 +289,7 @@ export function PlaybookApp() {
 
   const handleImportSaved = (saved: Entry[], note?: string) => {
     setPanel(null);
+    setView("history");
     setEntries((list) => [...saved, ...(list ?? [])].sort((a, b) => b.created_at.localeCompare(a.created_at)));
     showToast({ body: [copy.importMem.saved(saved.length), note].filter(Boolean).join(" "), uniqueID: "import" });
     // Embed in the background so imported fixes show up while typing.
@@ -337,12 +355,20 @@ export function PlaybookApp() {
       header={
         <LayoutHeader>
           <HStack gap={2} hAlign="between" vAlign="center">
-            <HStack gap={2} vAlign="center">
-              <Icon icon={BookOpenIcon} size="md" color="accent" />
+            <Button
+              label={copy.home.home}
+              variant="ghost"
+              icon={<Icon icon={BookOpenIcon} size="md" color="accent" />}
+              onClick={() => {
+                setPanel(null);
+                setHasDraft(hasFlowDraft());
+                setView("home");
+              }}
+            >
               <Text type="large" weight="bold">
                 {copy.appName}
               </Text>
-            </HStack>
+            </Button>
             {session.status === "ready" && (
               <AccountMenu
                 isAnonymous={session.isAnonymous}
@@ -424,19 +450,38 @@ export function PlaybookApp() {
                 onError={(message) => showToast({ body: message || copy.errors.generic, type: "error", uniqueID: "error" })}
               />
             ) : (
-              <VStack gap={3}>
-                <CaptureForm
-                  onSave={handleSave}
-                  onUse={handleUse}
-                  isDisabled={session.status !== "ready" || isOffline}
-                  isFromReminder={isFromReminder}
-                />
-                {entries !== null && entries.length === 0 && (
-                  <HStack>
-                    <Button label={copy.dump.openPrompt} variant="ghost" onClick={() => setPanel("dump")} />
-                  </HStack>
+              <AnimatePresence mode="wait" initial={false}>
+                {view === "home" && (
+                  <MotionVStack key="home" {...enter}>
+                    <HomeView
+                      entryCount={entries ? entries.length : null}
+                      hasDraft={hasDraft}
+                      isFromReminder={isFromReminder}
+                      // Typing can start while the session is still being set up; only Save waits for it.
+                      isDisabled={session.status === "error"}
+                      onAdd={() => setView("add")}
+                      onHistory={() => {
+                        setHighlightId(null);
+                        setView("history");
+                      }}
+                      onBrainDump={() => setPanel("dump")}
+                    />
+                  </MotionVStack>
                 )}
-              </VStack>
+                {view === "add" && (
+                  <MotionVStack key="add" {...enter}>
+                    <AddFlow
+                      onSave={handleSave}
+                      onUse={handleUse}
+                      onCancel={() => {
+                        setHasDraft(hasFlowDraft());
+                        setView("home");
+                      }}
+                      isDisabled={session.status !== "ready" || isOffline}
+                    />
+                  </MotionVStack>
+                )}
+              </AnimatePresence>
             )}
 
             {showUpgrade && (
@@ -451,21 +496,29 @@ export function PlaybookApp() {
               </VStack>
             )}
 
-            {loadFailed ? (
-              <Banner
-                status="error"
-                title={copy.errors.generic}
-                endContent={<Button label={copy.errors.retry} size="sm" onClick={load} />}
-              />
-            ) : entries === null ? (
-              session.status !== "error" && (
-                <HStack hAlign="center" padding={6}>
-                  <Spinner label={copy.list.loading} />
-                </HStack>
-              )
-            ) : (
-              <EntryList entries={entries} onUpdate={handleUpdate} onDelete={handleDelete} onUse={handleUse} />
-            )}
+            {view === "history" && panel !== "dump" &&
+              (loadFailed ? (
+                <Banner
+                  status="error"
+                  title={copy.errors.generic}
+                  endContent={<Button label={copy.errors.retry} size="sm" onClick={load} />}
+                />
+              ) : entries === null ? (
+                session.status !== "error" && (
+                  <HStack hAlign="center" padding={6}>
+                    <Spinner label={copy.list.loading} />
+                  </HStack>
+                )
+              ) : (
+                <HistoryView
+                  entries={entries}
+                  highlightId={highlightId}
+                  onAdd={() => setView("add")}
+                  onUpdate={handleUpdate}
+                  onDelete={handleDelete}
+                  onUse={handleUse}
+                />
+              ))}
 
             <Text type="supporting" color="secondary" justify="center" display="block">
               {copy.privacy}

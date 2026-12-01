@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -11,15 +11,21 @@ import { Button } from "@astryxdesign/core/Button";
 import { useCopy } from "@/lib/i18n/client";
 import { collectTags, filterByTags, type Entry, type EntryInput } from "@/lib/entries/schema";
 import { EntryRow } from "./EntryRow";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HashtagIcon } from "@heroicons/react/24/outline";
+import { AnimatePresence } from "motion/react";
+import { MotionVStack, softSpring, quick } from "./motion/primitives";
 
 type Props = {
   entries: Entry[];
   onUpdate: (id: string, input: EntryInput) => Promise<boolean>;
   onDelete: (entry: Entry) => void;
   onUse: (id: string) => Promise<void>;
+  /** Entry that just arrived: it drops in with a glow. */
+  highlightId?: string | null;
 };
 
-export function EntryList({ entries, onUpdate, onDelete, onUse }: Props) {
+export function EntryList({ entries, onUpdate, onDelete, onUse, highlightId = null }: Props) {
   const copy = useCopy();
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -50,6 +56,7 @@ export function EntryList({ entries, onUpdate, onDelete, onUse }: Props) {
               key={tag}
               label={tag}
               size="sm"
+              icon={<Icon icon={HashtagIcon} size="sm" />}
               isPressed={activeTags.includes(tag)}
               onPressedChange={(isPressed) => toggleTag(tag, isPressed)}
             >
@@ -68,10 +75,19 @@ export function EntryList({ entries, onUpdate, onDelete, onUse }: Props) {
         </Text>
       ) : (
         <VStack gap={0} as="ul" aria-label={copy.list.heading}>
-          {visible.map((entry, i) => (
-            <Fragment key={entry.id}>
-              {i > 0 && <Divider />}
-              <VStack as="li">
+          <AnimatePresence initial={false}>
+            {visible.map((entry, i) => (
+              <MotionVStack
+                as="li"
+                key={entry.id}
+                layout="position"
+                className={entry.id === highlightId ? "pb-arrived" : undefined}
+                initial={entry.id === highlightId ? { opacity: 0, y: -24, scale: 0.96 } : { opacity: 0 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, x: -24, transition: quick }}
+                transition={softSpring}
+              >
+                {i > 0 && <Divider />}
                 <EntryRow
                   entry={entry}
                   isOpen={openId === entry.id}
@@ -80,9 +96,9 @@ export function EntryList({ entries, onUpdate, onDelete, onUse }: Props) {
                   onDelete={onDelete}
                   onUse={onUse}
                 />
-              </VStack>
-            </Fragment>
-          ))}
+              </MotionVStack>
+            ))}
+          </AnimatePresence>
         </VStack>
       )}
     </VStack>
