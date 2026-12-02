@@ -4,7 +4,14 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { getCopy, INTL_LOCALE } from "@/lib/i18n/locales";
 import { getRequestLocale } from "@/lib/i18n/server";
-import { COLOR_MODE_COOKIE, DEFAULT_COLOR_MODE, THEME_COLOR, isColorMode, type ColorMode } from "@/lib/appearance";
+import {
+  COLOR_MODE_COOKIE,
+  DEFAULT_COLOR_MODE,
+  THEME_COLOR,
+  THEME_COLOR_MEDIA,
+  isColorMode,
+  type ColorMode,
+} from "@/lib/appearance";
 
 async function getRequestColorMode(): Promise<ColorMode> {
   const value = (await cookies()).get(COLOR_MODE_COOKIE)?.value;
@@ -21,16 +28,24 @@ export async function generateViewport(): Promise<Viewport> {
   return {
     width: "device-width",
     initialScale: 1,
-    themeColor: THEME_COLOR[mode],
-    colorScheme: mode,
+    // Following the system: one tag per scheme, and the browser picks.
+    themeColor:
+      mode === "system"
+        ? [
+            { media: THEME_COLOR_MEDIA.light, color: THEME_COLOR.light },
+            { media: THEME_COLOR_MEDIA.dark, color: THEME_COLOR.dark },
+          ]
+        : THEME_COLOR[mode],
+    colorScheme: mode === "system" ? "light dark" : mode,
   };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [locale, mode] = await Promise.all([getRequestLocale(), getRequestColorMode()]);
   return (
-    // data-theme here makes the first paint match the saved mode; <Theme> keeps it in sync after.
-    <html lang={INTL_LOCALE[locale]} data-theme={mode}>
+    // data-theme here makes the first paint match a saved day/night choice; <Theme> keeps it in sync after.
+    // Without one (system), the attribute is left off and the theme's light-dark() tokens follow the OS.
+    <html lang={INTL_LOCALE[locale]} data-theme={mode === "system" ? undefined : mode}>
       <body>
         <Providers locale={locale} initialMode={mode}>
           {children}

@@ -326,7 +326,7 @@ export const ja: Copy = {
 
   appearance: {
     label: "テーマ",
-    names: { light: "ライト", dark: "ダーク" },
+    names: { system: "自動", light: "ライト", dark: "ダーク" },
   },
 
   errors: {

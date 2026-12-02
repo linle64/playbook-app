@@ -20,7 +20,7 @@ milestones M1–M3) and v3 (next goals G1–G4); their requirements live in `.ki
 - **The user's words are final.** In the add flow, the problem and fix are saved as typed; AI
   only adds tags/context.
 - **Never block with a modal or a confirm dialog.** Save immediately and offer Undo
-  (toast). Panels open inline on the page.
+  (toast). A tool from the menu opens as its own screen (one card, home hidden) and closes back to home.
 - **Never lose text.** Drafts persist in localStorage. If the AI split fails, the note is
   saved as written (`fallbackSplit`). Offline: show the last loaded list, keep the draft.
 - **No onboarding tutorial.** Placeholders are examples ("e.g. …"). Brain dump fills an

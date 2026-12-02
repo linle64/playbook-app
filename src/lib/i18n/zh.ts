@@ -321,7 +321,7 @@ export const zh: Copy = {
 
   appearance: {
     label: "外观",
-    names: { light: "白天", dark: "黑夜" },
+    names: { system: "跟随系统", light: "白天", dark: "黑夜" },
   },
 
   errors: {

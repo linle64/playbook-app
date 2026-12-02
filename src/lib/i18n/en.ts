@@ -326,7 +326,7 @@ export const en = {
 
   appearance: {
     label: "Look",
-    names: { light: "Day", dark: "Night" },
+    names: { system: "Auto", light: "Day", dark: "Night" },
   },
 
   errors: {

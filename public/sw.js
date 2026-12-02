@@ -1,7 +1,7 @@
 /* Playbook service worker: offline app shell + weekly reminder notifications.
  * Kept hand-written and small on purpose (no build plugin). Bump VERSION to
  * drop old caches after a change to this file. */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `playbook-shell-${VERSION}`;
 const STATIC_CACHE = `playbook-static-${VERSION}`;
 const SHELL_URL = "/";

@@ -18,10 +18,13 @@ import {
   CircleUserIcon,
   SunIcon,
   MoonIcon,
+  SunMoonIcon,
 } from "lucide-react";
 import { useCopy, useLocale } from "@/lib/i18n/client";
 import { LOCALES } from "@/lib/i18n/locales";
-import { COLOR_MODES } from "@/lib/appearance";
+import { COLOR_MODES, type ColorMode } from "@/lib/appearance";
+
+const MODE_ICON: Record<ColorMode, typeof SunIcon> = { system: SunMoonIcon, light: SunIcon, dark: MoonIcon };
 import { useColorMode } from "@/app/providers";
 
 type Props = {
@@ -55,11 +58,11 @@ export function AccountMenu({ isAnonymous, email, onAddEmail, onExport, onSignOu
   };
   const appearance: DropdownMenuOption = {
     label: copy.appearance.label,
-    icon: mode === "dark" ? MoonIcon : SunIcon,
+    icon: MODE_ICON[mode],
     description: copy.appearance.names[mode],
     items: COLOR_MODES.map((m) => ({
       label: copy.appearance.names[m],
-      icon: m === "dark" ? MoonIcon : SunIcon,
+      icon: MODE_ICON[m],
       onClick: () => setMode(m),
       endContent: m === mode ? <Icon icon={CheckIcon} size="sm" color="accent" /> : undefined,
     })),

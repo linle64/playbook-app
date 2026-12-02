@@ -456,11 +456,12 @@ export const playbookTheme = {
       "base": {
         "padding": "var(--spacing-3)",
         "backgroundColor": "color-mix(in srgb, var(--color-background-card) 72%, transparent)",
-        "backdropFilter": "blur(14px) saturate(1.4)",
+        "backdropFilter": "blur(24px) saturate(1.8)",
         "borderStyle": "solid",
         "borderWidth": "1px",
-        "borderColor": "rgb(255 255 255 / 0.22)",
-        "boxShadow": "var(--shadow-low)"
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "boxShadow": "var(--_card-ring,0 0 transparent), var(--_card-elevation,0 0 transparent), inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)"
       },
       "variant:blue": {
         "--color-text-secondary": "light-dark(#404462, #b4b7ce)"
@@ -498,41 +499,45 @@ export const playbookTheme = {
     "dialog": {
       "base": {
         "backgroundColor": "color-mix(in srgb, var(--color-background-card) 72%, transparent)",
-        "backdropFilter": "blur(14px) saturate(1.4)",
+        "backdropFilter": "blur(24px) saturate(1.8)",
         "borderStyle": "solid",
         "borderWidth": "1px",
-        "borderColor": "rgb(255 255 255 / 0.22)",
-        "boxShadow": "var(--shadow-low)"
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "boxShadow": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)"
       }
     },
     "popover": {
       "base": {
         "backgroundColor": "color-mix(in srgb, var(--color-background-card) 72%, transparent)",
-        "backdropFilter": "blur(14px) saturate(1.4)",
+        "backdropFilter": "blur(24px) saturate(1.8)",
         "borderStyle": "solid",
         "borderWidth": "1px",
-        "borderColor": "rgb(255 255 255 / 0.22)",
-        "boxShadow": "var(--shadow-low)"
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "boxShadow": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)"
       }
     },
     "drawer": {
       "base": {
         "backgroundColor": "color-mix(in srgb, var(--color-background-card) 72%, transparent)",
-        "backdropFilter": "blur(14px) saturate(1.4)",
+        "backdropFilter": "blur(24px) saturate(1.8)",
         "borderStyle": "solid",
         "borderWidth": "1px",
-        "borderColor": "rgb(255 255 255 / 0.22)",
-        "boxShadow": "var(--shadow-low)"
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "boxShadow": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)"
       }
     },
     "hover-card": {
       "base": {
         "backgroundColor": "color-mix(in srgb, var(--color-background-card) 72%, transparent)",
-        "backdropFilter": "blur(14px) saturate(1.4)",
+        "backdropFilter": "blur(24px) saturate(1.8)",
         "borderStyle": "solid",
         "borderWidth": "1px",
-        "borderColor": "rgb(255 255 255 / 0.22)",
-        "boxShadow": "var(--shadow-low)"
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "boxShadow": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)"
       }
     },
     "dropdown-menu": {
@@ -567,6 +572,30 @@ export const playbookTheme = {
       "base": {
         "backgroundColor": "color-mix(in srgb, var(--color-background-card) 72%, transparent)",
         "backdropFilter": "blur(14px) saturate(1.4)"
+      }
+    },
+    "bottom-sheet": {
+      "base": {
+        "backdropFilter": "blur(24px) saturate(1.8)",
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)",
+        "boxShadow": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))"
+      }
+    },
+    "selectable-card": {
+      "base": {
+        "backdropFilter": "blur(24px) saturate(1.8)",
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)",
+        "boxShadow": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))"
+      }
+    },
+    "clickable-card": {
+      "base": {
+        "backdropFilter": "blur(24px) saturate(1.8)",
+        "borderColor": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+        "backgroundImage": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)",
+        "boxShadow": "var(--_card-ring,0 0 transparent), var(--_card-elevation,0 0 transparent), inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))"
       }
     }
   },

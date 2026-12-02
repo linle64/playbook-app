@@ -46,8 +46,10 @@ import { ProPanel } from "./ProPanel";
 import { AgentPanel } from "./AgentPanel";
 import { ImportPanel } from "./ImportPanel";
 import { emailLinked } from "@/app/actions/growth";
+import { useHaptics } from "@/lib/haptics";
 
-type Panel = "dump" | "reminder" | "pro" | "agent" | "import" | null;
+/** A tool from the menu. While one is open it is the whole screen; home comes back when it closes. */
+type Panel = "dump" | "reminder" | "pro" | "agent" | "import" | "email" | null;
 type View = "home" | "add" | "history";
 type InstallPrompt = Event & { prompt: () => Promise<void> };
 
@@ -79,10 +81,10 @@ export function PlaybookApp() {
   const { mountChallenge, getToken: getCaptchaToken } = useTurnstile();
   const session = useSession({ getCaptchaToken });
   const showToast = useToast();
+  const haptic = useHaptics();
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isUpgradeDismissed, setIsUpgradeDismissed] = useState(true);
-  const [isUpgradeForced, setIsUpgradeForced] = useState(false);
   const upgradeRef = useRef<HTMLElement>(null);
   const [panel, setPanel] = useState<Panel>(null);
   const [isOffline, setIsOffline] = useState(false);
@@ -178,6 +180,7 @@ export function PlaybookApp() {
   }, []);
 
   const handleSave = async (problem: string, solution: string) => {
+    haptic(); // still inside the tap, which browsers require
     const result = await saveFix(problem, solution);
     if (!result.ok) {
       toastError(result);
@@ -265,6 +268,7 @@ export function PlaybookApp() {
   );
 
   const handleUse = async (id: string) => {
+    haptic();
     const result = await markUsed(id);
     if (!result.ok) {
       toastError(result);
@@ -324,12 +328,10 @@ export function PlaybookApp() {
   const dismissUpgrade = () => {
     window.localStorage.setItem(UPGRADE_DISMISSED_KEY, "1");
     setIsUpgradeDismissed(true);
-    setIsUpgradeForced(false);
   };
 
-  const showUpgrade =
-    isAnonymous &&
-    (isUpgradeForced || (!isUpgradeDismissed && (entries?.length ?? 0) >= UPGRADE_PROMPT_AFTER));
+  // The gentle ask on home, once there is something worth keeping. From the menu it opens as its own screen.
+  const showUpgrade = isAnonymous && !isUpgradeDismissed && (entries?.length ?? 0) >= UPGRADE_PROMPT_AFTER;
 
   // Starting the session normally takes under a second. If it doesn't, the
   // Turnstile check is probably waiting on the user: say so instead of hanging.
@@ -339,14 +341,17 @@ export function PlaybookApp() {
     return () => window.clearTimeout(timer);
   }, [session.status]);
 
-  // Opened from the menu: bring the form into view and put the cursor in the
-  // email field once the menu (a bottom sheet on phones) has handed focus back.
+  // A tool opens at the top of its own screen.
   useEffect(() => {
-    if (!isUpgradeForced) return;
-    upgradeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (panel) window.scrollTo({ top: 0 });
+  }, [panel]);
+
+  // Email from the menu: put the cursor in the field once the menu (a bottom sheet on phones) has handed focus back.
+  useEffect(() => {
+    if (panel !== "email") return;
     const timer = window.setTimeout(() => upgradeRef.current?.querySelector<HTMLInputElement>('input[type="email"]')?.focus(), 400);
     return () => window.clearTimeout(timer);
-  }, [isUpgradeForced]);
+  }, [panel]);
 
   return (
     <Layout
@@ -374,7 +379,7 @@ export function PlaybookApp() {
               <AccountMenu
                 isAnonymous={session.isAnonymous}
                 email={session.email}
-                onAddEmail={() => setIsUpgradeForced(true)}
+                onAddEmail={() => setPanel("email")}
                 onExport={handleExport}
                 onSignOut={handleSignOut}
                 onAddSeveral={() => setPanel("dump")}
@@ -408,118 +413,129 @@ export function PlaybookApp() {
             <VStack ref={mountChallenge} hAlign="center" />
             {isOffline && <Banner status="warning" title={copy.offline.banner} />}
 
-            {panel === "reminder" && (
-              <ReminderPanel
-                email={session.status === "ready" && !session.isAnonymous ? session.email : null}
-                onAddEmail={() => {
-                  setPanel(null);
-                  setIsUpgradeForced(true);
-                }}
-                onClose={() => setPanel(null)}
-                onToast={(body, isError) => showToast({ body, type: isError ? "error" : "info", uniqueID: "reminder" })}
-              />
-            )}
-
-            {panel === "import" && session.status === "ready" && (
-              <ImportPanel
-                onSaved={handleImportSaved}
-                onClose={() => setPanel(null)}
-                onError={(message) => showToast({ body: message || copy.errors.generic, type: "error", uniqueID: "error" })}
-              />
-            )}
-
-            {panel === "agent" && session.status === "ready" && (
-              <AgentPanel
-                email={session.isAnonymous ? null : session.email}
-                onAddEmail={() => {
-                  setPanel(null);
-                  setIsUpgradeForced(true);
-                }}
-                onClose={() => setPanel(null)}
-                onToast={toastAgent}
-              />
-            )}
-
-            {panel === "pro" && session.status === "ready" && (
-              <ProPanel email={session.isAnonymous ? null : session.email} onClose={() => setPanel(null)} />
-            )}
-
-            {panel === "dump" ? (
-              <BrainDumpPanel
-                onSaved={handleDumpSaved}
-                onClose={() => setPanel(null)}
-                onError={(message) => showToast({ body: message || copy.errors.generic, type: "error", uniqueID: "error" })}
-              />
-            ) : (
+            {panel ? (
+              // A menu tool is the whole screen: one card, closed with its own Cancel or the logo.
               <AnimatePresence mode="wait" initial={false}>
-                {view === "home" && (
-                  <MotionVStack key="home" {...enter}>
-                    <HomeView
-                      entryCount={entries ? entries.length : null}
-                      hasDraft={hasDraft}
-                      isFromReminder={isFromReminder}
-                      // Typing can start while the session is still being set up; only Save waits for it.
-                      isDisabled={session.status === "error"}
-                      onAdd={() => setView("add")}
-                      onHistory={() => {
-                        setHighlightId(null);
-                        setView("history");
-                      }}
-                      onBrainDump={() => setPanel("dump")}
+                <MotionVStack key={panel} {...enter}>
+                  {panel === "reminder" && (
+                    <ReminderPanel
+                      email={session.status === "ready" && !session.isAnonymous ? session.email : null}
+                      onAddEmail={() => setPanel("email")}
+                      onClose={() => setPanel(null)}
+                      onToast={(body, isError) => showToast({ body, type: isError ? "error" : "info", uniqueID: "reminder" })}
                     />
-                  </MotionVStack>
-                )}
-                {view === "add" && (
-                  <MotionVStack key="add" {...enter}>
-                    <AddFlow
-                      onSave={handleSave}
-                      onUse={handleUse}
-                      onCancel={() => {
-                        setHasDraft(hasFlowDraft());
-                        setView("home");
-                      }}
-                      isDisabled={session.status !== "ready" || isOffline}
+                  )}
+                  {panel === "import" && session.status === "ready" && (
+                    <ImportPanel
+                      onSaved={handleImportSaved}
+                      onClose={() => setPanel(null)}
+                      onError={(message) => showToast({ body: message || copy.errors.generic, type: "error", uniqueID: "error" })}
                     />
-                  </MotionVStack>
-                )}
+                  )}
+                  {panel === "agent" && session.status === "ready" && (
+                    <AgentPanel
+                      email={session.isAnonymous ? null : session.email}
+                      onAddEmail={() => setPanel("email")}
+                      onClose={() => setPanel(null)}
+                      onToast={toastAgent}
+                    />
+                  )}
+                  {panel === "pro" && session.status === "ready" && (
+                    <ProPanel email={session.isAnonymous ? null : session.email} onClose={() => setPanel(null)} />
+                  )}
+                  {panel === "dump" && (
+                    <BrainDumpPanel
+                      onSaved={handleDumpSaved}
+                      onClose={() => setPanel(null)}
+                      onError={(message) => showToast({ body: message || copy.errors.generic, type: "error", uniqueID: "error" })}
+                    />
+                  )}
+                  {panel === "email" && (
+                    <VStack ref={upgradeRef}>
+                      <UpgradeBanner
+                        onDismiss={() => setPanel(null)}
+                        onLinked={() => {
+                          setPanel(null);
+                          showToast({ body: copy.code.linked, uniqueID: "linked" });
+                          void emailLinked();
+                        }}
+                      />
+                    </VStack>
+                  )}
+                </MotionVStack>
               </AnimatePresence>
-            )}
+            ) : (
+              <>
+                <AnimatePresence mode="wait" initial={false}>
+                  {view === "home" && (
+                    <MotionVStack key="home" {...enter}>
+                      <HomeView
+                        entryCount={entries ? entries.length : null}
+                        hasDraft={hasDraft}
+                        isFromReminder={isFromReminder}
+                        // Typing can start while the session is still being set up; only Save waits for it.
+                        isDisabled={session.status === "error"}
+                        onAdd={() => setView("add")}
+                        onHistory={() => {
+                          setHighlightId(null);
+                          setView("history");
+                        }}
+                        onBrainDump={() => setPanel("dump")}
+                      />
+                    </MotionVStack>
+                  )}
+                  {view === "add" && (
+                    <MotionVStack key="add" {...enter}>
+                      <AddFlow
+                        onSave={handleSave}
+                        onUse={handleUse}
+                        onCancel={() => {
+                          setHasDraft(hasFlowDraft());
+                          setView("home");
+                        }}
+                        isDisabled={session.status !== "ready" || isOffline}
+                      />
+                    </MotionVStack>
+                  )}
+                </AnimatePresence>
 
-            {showUpgrade && (
-              <VStack ref={upgradeRef}>
-                <UpgradeBanner
-                  onDismiss={dismissUpgrade}
-                  onLinked={() => {
-                    showToast({ body: copy.code.linked, uniqueID: "linked" });
-                    void emailLinked();
-                  }}
-                />
-              </VStack>
-            )}
+                {showUpgrade && (
+                  <VStack ref={upgradeRef}>
+                    <UpgradeBanner
+                      onDismiss={dismissUpgrade}
+                      onLinked={() => {
+                        showToast({ body: copy.code.linked, uniqueID: "linked" });
+                        void emailLinked();
+                      }}
+                    />
+                  </VStack>
+                )}
 
-            {view === "history" && panel !== "dump" &&
-              (loadFailed ? (
-                <Banner
-                  status="error"
-                  title={copy.errors.generic}
-                  endContent={<Button label={copy.errors.retry} size="sm" onClick={load} />}
-                />
-              ) : entries === null ? (
-                session.status !== "error" && (
-                  <HStack hAlign="center" padding={6}>
-                    <Spinner label={copy.list.loading} />
-                  </HStack>
-                )
-              ) : (
-                <HistoryView
-                  entries={entries}
-                  highlightId={highlightId}
-                  onAdd={() => setView("add")}
-                  onUpdate={handleUpdate}
-                  onDelete={handleDelete}
-                  onUse={handleUse}
-                />
-              ))}
+                {view === "history" &&
+                  (loadFailed ? (
+                    <Banner
+                      status="error"
+                      title={copy.errors.generic}
+                      endContent={<Button label={copy.errors.retry} size="sm" onClick={load} />}
+                    />
+                  ) : entries === null ? (
+                    session.status !== "error" && (
+                      <HStack hAlign="center" padding={6}>
+                        <Spinner label={copy.list.loading} />
+                      </HStack>
+                    )
+                  ) : (
+                    <HistoryView
+                      entries={entries}
+                      highlightId={highlightId}
+                      onAdd={() => setView("add")}
+                      onUpdate={handleUpdate}
+                      onDelete={handleDelete}
+                      onUse={handleUse}
+                    />
+                  ))}
+              </>
+            )}
 
             <Text type="supporting" color="secondary" justify="center" display="block">
               {copy.privacy}

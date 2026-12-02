@@ -39,6 +39,18 @@ async function expectNoHorizontalScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/** Counts navigator.vibrate calls, the haptic tap on Android-style browsers. */
+async function countVibrations(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __vibrations: number };
+    w.__vibrations = 0;
+    navigator.vibrate = () => {
+      w.__vibrations += 1;
+      return true;
+    };
+  });
+  return () => page.evaluate(() => (window as unknown as { __vibrations: number }).__vibrations);
+}
 test.beforeEach(async ({ page }) => {
   page.on("dialog", () => {
     throw new Error("No dialog should ever block the user");
@@ -46,6 +58,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("a new visitor saves a first note without signing up, and AI splits it", async ({ page }) => {
+  const vibrations = await countVibrations(page);
   const started = Date.now();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "What did you just figure out?" })).toBeVisible();
@@ -57,6 +70,8 @@ test("a new visitor saves a first note without signing up, and AI splits it", as
   await list(page).getByText("Laptop wifi drops at the cafe", { exact: true }).click();
   await expect(list(page).getByText("switching to the 5GHz network")).toBeVisible();
   await expect(page.getByText("1 entry")).toBeVisible();
+  // No haptics in English during the G2 window.
+  expect(await vibrations()).toBe(0);
   await expectNoHorizontalScroll(page);
 });
 
@@ -184,10 +199,18 @@ test("'Used it again' from the match card counts the use and celebrates the firs
   await expect(list(page).getByText("1×", { exact: true })).toHaveCount(0);
 });
 
-test("day is the default look; switching to night sticks across reloads", async ({ page }) => {
+test("look follows the phone by default; Night sticks across reloads; Auto goes back to the phone", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#ffffff");
+  // No saved choice: no data-theme, one theme-color per scheme, and the dark tokens apply.
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+  await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]')).toHaveAttribute("content", "#181a2a");
+  await expect(page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]')).toHaveAttribute("content", "#ffffff");
+  const bodyColor = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await bodyColor()).toBe("rgb(24, 26, 42)");
+  await page.emulateMedia({ colorScheme: "light" });
+  expect(await bodyColor()).toBe("rgb(255, 255, 255)");
+
   await page.getByRole("button", { name: "Account" }).click();
   await page.getByText("Look", { exact: true }).click();
   await page.getByText("Night", { exact: true }).click();
@@ -196,7 +219,28 @@ test("day is the default look; switching to night sticks across reloads", async 
   // The server paints the saved mode on the first frame, before any script runs.
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#181a2a");
+
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByText("Look", { exact: true }).click();
+  await page.getByText("Auto", { exact: true }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", /./);
+  expect(await bodyColor()).toBe("rgb(255, 255, 255)");
   await expectNoHorizontalScroll(page);
+});
+
+test("a menu tool opens as its own screen and Cancel brings home back", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Add a fix" })).toBeVisible();
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByText("Import from Mem", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Import from Mem" })).toBeVisible();
+  // Home is gone while the tool is open, not pushed down below it.
+  await expect(page.getByRole("button", { name: "Add a fix" })).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Add a fix" })).toBeVisible();
 });
 
 test("brain dump: offered on an empty playbook, split, untick one, save the rest", async ({ page }) => {
@@ -574,6 +618,7 @@ test.describe("languages", () => {
   test.describe("a browser set to Chinese", () => {
     test.use({ locale: "zh-CN" });
     test("saves a Chinese note, AI keeps the language, and a reworded problem brings it back", async ({ page }) => {
+      const vibrations = await countVibrations(page);
       await page.goto("/");
       await expect(page.getByRole("heading", { name: "你刚刚搞定了什么？" })).toBeVisible();
       await page.getByText("添加解法", { exact: true }).click();
@@ -583,6 +628,8 @@ test.describe("languages", () => {
       await page.getByRole("button", { name: "下一步", exact: true }).click();
       await page.getByRole("button", { name: "保存", exact: true }).click();
       await expect(page.getByRole("list", { name: "你的解法库" }).getByText("电暖器一开就跳闸", { exact: true })).toBeVisible();
+      // Saving is one of the three moments that get a light tap.
+      expect(await vibrations()).toBe(1);
       await expect(page.getByText("正在整理…")).toHaveCount(0);
       await expect(page.getByText("1 条", { exact: true })).toBeVisible();
       // Dates follow the language too.

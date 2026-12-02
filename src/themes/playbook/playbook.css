@@ -557,11 +557,12 @@
 
   .astryx-card {
     background-color: color-mix(in srgb, var(--color-background-card) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.8);
     border-style: solid;
     border-width: 1px;
-    border-color: rgb(255 255 255 / 0.22);
-    box-shadow: var(--shadow-low);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    box-shadow: var(--_card-ring,0 0 transparent), var(--_card-elevation,0 0 transparent), inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
     --astryx-card-padding: var(--spacing-3);
   }
 
@@ -607,38 +608,42 @@
 
   .astryx-dialog {
     background-color: color-mix(in srgb, var(--color-background-card) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.8);
     border-style: solid;
     border-width: 1px;
-    border-color: rgb(255 255 255 / 0.22);
-    box-shadow: var(--shadow-low);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
   }
 
   .astryx-popover {
     background-color: color-mix(in srgb, var(--color-background-card) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.8);
     border-style: solid;
     border-width: 1px;
-    border-color: rgb(255 255 255 / 0.22);
-    box-shadow: var(--shadow-low);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
   }
 
   .astryx-drawer {
     background-color: color-mix(in srgb, var(--color-background-card) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.8);
     border-style: solid;
     border-width: 1px;
-    border-color: rgb(255 255 255 / 0.22);
-    box-shadow: var(--shadow-low);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
   }
 
   .astryx-hover-card {
     background-color: color-mix(in srgb, var(--color-background-card) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.8);
     border-style: solid;
     border-width: 1px;
-    border-color: rgb(255 255 255 / 0.22);
-    box-shadow: var(--shadow-low);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
   }
 
   .astryx-dropdown-menu {
@@ -669,6 +674,27 @@
   .astryx-banner-frame {
     background-color: color-mix(in srgb, var(--color-background-card) 72%, transparent);
     backdrop-filter: blur(14px) saturate(1.4);
+  }
+
+  .astryx-bottom-sheet {
+    backdrop-filter: blur(24px) saturate(1.8);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+  }
+
+  .astryx-selectable-card {
+    backdrop-filter: blur(24px) saturate(1.8);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
+    box-shadow: inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
+  }
+
+  .astryx-clickable-card {
+    backdrop-filter: blur(24px) saturate(1.8);
+    border-color: light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14));
+    background-image: linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%);
+    box-shadow: var(--_card-ring,0 0 transparent), var(--_card-elevation,0 0 transparent), inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55));
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

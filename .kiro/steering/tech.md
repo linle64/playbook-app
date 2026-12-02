@@ -7,8 +7,9 @@ inclusion: always
 ## Stack
 
 - Next.js 16 (App Router, Turbopack; `src/proxy.ts` is the former middleware) + React 19 + TypeScript.
-- UI: Astryx (`@astryxdesign/core`) with the custom `playbook` theme in `themes/playbook/` (day + night modes, day by default, saved in the `pb_mode` cookie; glass surfaces, violet accent `#7C5CFF`). Icons: Lucide (`lucide-react`, the same set the theme uses inside Astryx components); don't mix in another set.
+- UI: Astryx (`@astryxdesign/core`) with the custom `playbook` theme in `themes/playbook/` (Auto / Day / Night; Auto follows the OS and is the default, a Day or Night choice is saved in the `pb_mode` cookie; liquid-glass surfaces set through the theme editor on `containers`, solid under reduced transparency; violet accent `#7C5CFF`). Icons: Lucide (`lucide-react`, the same set the theme uses inside Astryx components); don't mix in another set.
 - Motion: `motion` (Motion for React, MIT). Use `MotionVStack`/`MotionHStack` from `src/components/motion/primitives.tsx` and the shared transitions; animate transform/opacity only, as `transform` strings wrapped in `useCalm()` so reduced motion drops movement (Motion's own setting skips only x/y/scale shorthands). Libraries reviewed and rejected: React Bits (Commons Clause conflicts with AGPL redistribution), Magic UI (Tailwind/shadcn, not Astryx), GSAP (non-OSI license).
+- Haptics: `useHaptics()` from `src/lib/haptics.ts`, only on save, an old fix rising, and "used it again". Android uses `navigator.vibrate`; iOS 18+ Safari gets the tap from a hidden native switch. Off for English until the G2 window ends.
 - Data/auth: Supabase (Postgres, pgvector, RLS, anonymous sign-in, 6-digit email codes, Turnstile CAPTCHA).
 - AI: Gemini API (`gemini-flash-lite-latest` for splitting, `gemini-embedding-001` at 768 dims for search).
 - Email: Resend (custom SMTP for Supabase auth mail + weekly reminder emails).

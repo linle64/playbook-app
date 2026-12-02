@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -15,6 +16,7 @@ import { AnimatePresence } from "motion/react";
 import { MotionVStack, spring, quick, useCalm } from "./motion/primitives";
 import { useCopy, useFormatDate } from "@/lib/i18n/client";
 import type { Match } from "@/lib/entries/match";
+import { useHaptics } from "@/lib/haptics";
 
 /**
  * The "you've solved this before" card: the best strong match is shown in
@@ -34,6 +36,12 @@ export function MatchPanel({ matches, isSearching, onUse }: Props) {
   const formatDate = useFormatDate();
   const [strong, ...rest] = matches[0]?.tier === "strong" ? matches : [undefined, ...matches];
   const maybes = rest.filter((m): m is Match => Boolean(m));
+  const haptic = useHaptics();
+  const strongId = strong?.id;
+  // An old fix rising is the moment the app exists for: one light tap when it appears.
+  useEffect(() => {
+    if (strongId) haptic();
+  }, [strongId, haptic]);
 
   return (
     <VStack gap={3} aria-live="polite" aria-busy={isSearching}>

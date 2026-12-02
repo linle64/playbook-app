@@ -49,6 +49,30 @@
       "value": "#ffffff",
       "source": "token",
       "mode": "light"
+    },
+    {
+      "thing": "backdrop-filter",
+      "value": "blur(24px) saturate(1.8)",
+      "source": "property",
+      "on": "containers"
+    },
+    {
+      "thing": "border-color",
+      "value": "light-dark(rgb(124 92 255 / 0.16), rgb(255 255 255 / 0.14))",
+      "source": "property",
+      "on": "containers"
+    },
+    {
+      "thing": "background-image",
+      "value": "linear-gradient(180deg, light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08)), rgb(255 255 255 / 0) 45%)",
+      "source": "property",
+      "on": "containers"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.22)), inset 0 -1px 0 0 light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06)), 0 1px 2px light-dark(rgb(40 24 120 / 0.06), rgb(0 0 0 / 0.3)), 0 14px 36px -10px light-dark(rgb(60 36 170 / 0.22), rgb(0 0 0 / 0.55))",
+      "source": "property",
+      "on": "containers"
     }
   ],
   "lifted": [],
